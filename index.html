@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Pulse</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --bg:#f4f6fb; --card:#fff; --text:#1d2433; --muted:#6b7385; --pos:#2e9e6a; --neg:#d64f5a; --accent:#4a6cf7; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:480px; margin:0 auto; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    h1 { font-size:26px; margin:0; letter-spacing:.5px; }
+    h2 { font-size:17px; margin:0 0 12px; }
+    .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+    .row { margin-bottom:16px; }
+    .row-head { display:flex; justify-content:space-between; font-weight:600; margin-bottom:6px; }
+    .pos-title { color:var(--pos); }
+    .neg-title { color:var(--neg); }
+    input[type=range] { width:100%; }
+    button { font:inherit; border:none; border-radius:10px; padding:10px 14px; cursor:pointer; }
+    .lang-btn { background:#e7ebf5; color:var(--text); }
+    .save-btn { background:var(--accent); color:#fff; width:100%; font-weight:600; padding:12px; }
+    .reset-btn { background:transparent; color:var(--neg); border:1px solid var(--neg); width:100%; margin-top:6px; }
+    .msg { min-height:20px; text-align:center; color:var(--pos); font-size:14px; margin:8px 0 0; }
+    .stat { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eef0f6; }
+    .stat:last-child { border-bottom:none; }
+    .balance { font-weight:700; }
+    .muted { color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 id="appTitle">Pulse</h1>
+      <button id="langBtn" class="lang-btn" type="button">English</button>
+    </header>
+
+    <section class="card">
+      <h2 id="todayTitle"></h2>
+      <div class="row">
+        <div class="row-head">
+          <span id="posLabel" class="pos-title"></span>
+          <span id="posVal">5</span>
+        </div>
+        <input type="range" id="pos" min="1" max="10" step="1" value="5">
+      </div>
+      <div class="row">
+        <div class="row-head">
+          <span id="negLabel" class="neg-title"></span>
+          <span id="negVal">5</span>
+        </div>
+        <input type="range" id="neg" min="1" max="10" step="1" value="5">
+      </div>
+      <button id="saveBtn" class="save-btn" type="button"></button>
+      <p id="msg" class="msg" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2 id="statsTitle"></h2>
+      <div id="statsContainer"></div>
+    </section>
+
+    <button id="resetBtn" class="reset-btn" type="button"></button>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
