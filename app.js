@@ -32,7 +32,7 @@ const T = {
     p7: 'Last 7 days', p30: 'Last 30 days', p365: 'Last 365 days',
     chartTitle: '📈 Trend', chart7: '7 days', chart30: '30 days',
     legendPos: 'Positive', legendNeg: 'Negative', noData: 'No data in this period',
-    reset: '🔄 Reset app', resetConfirm: '⚠️ Tap again to confirm', resetDone: '🗑️ App has been reset'
+    reset: '♻️ Reset app', resetConfirm: '⚠️ Tap again to confirm', resetDone: '🗑️ App has been reset'
   },
   ru: {
     logTitle: '📝 Запись дня', date: '📅 Дата', positive: '🙂 Позитив', negative: '😔 Негатив',
@@ -43,7 +43,7 @@ const T = {
     p7: 'Последние 7 дней', p30: 'Последние 30 дней', p365: 'Последние 365 дней',
     chartTitle: '📈 Тренд', chart7: '7 дней', chart30: '30 дней',
     legendPos: 'Позитив', legendNeg: 'Негатив', noData: 'Нет данных за этот период',
-    reset: '🔄 Сбросить приложение', resetConfirm: '⚠️ Нажмите ещё раз для подтверждения', resetDone: '🗑️ Приложение сброшено'
+    reset: '♻️ Сбросить приложение', resetConfirm: '⚠️ Нажмите ещё раз для подтверждения', resetDone: '🗑️ Приложение сброшено'
   }
 };
 
