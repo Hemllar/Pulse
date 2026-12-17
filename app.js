@@ -21,7 +21,7 @@ const T = {
     p7: 'آخر 7 أيام', p30: 'آخر 30 يوماً', p365: 'آخر 365 يوماً',
     chartTitle: '📈 الاتجاه', chart7: '7 أيام', chart30: '30 يوماً',
     legendPos: 'إيجابي', legendNeg: 'سلبي', noData: 'لا توجد بيانات في هذه الفترة',
-    reset: '🔄 إعادة تعيين التطبيق', resetConfirm: '⚠️ اضغط مرة أخرى للتأكيد النهائي', resetDone: '🗑️ تمت إعادة التعيين'
+    reset: '♻️ إعادة تعيين التطبيق', resetConfirm: '⚠️ اضغط مرة أخرى للتأكيد النهائي', resetDone: '🗑️ تمت إعادة التعيين'
   },
   en: {
     logTitle: '📝 Log a day', date: '📅 Date', positive: '🙂 Positive', negative: '😔 Negative',
