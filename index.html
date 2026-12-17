@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,35 +7,46 @@
   <title>Pulse</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --bg:#f4f6fb; --card:#fff; --text:#1d2433; --muted:#6b7385; --pos:#2e9e6a; --neg:#d64f5a; --accent:#4a6cf7; }
+    :root {
+      --bg:#f4f6fb; --card:#ffffff; --text:#1d2433; --muted:#6b7385; --border:#eef0f6;
+      --pos:#2e9e6a; --neg:#d64f5a; --accent:#4a6cf7; --chip:#e7ebf5;
+    }
+    [data-theme="dark"] {
+      --bg:#14171f; --card:#1e2330; --text:#e8ebf3; --muted:#9aa3b8; --border:#2c3343;
+      --pos:#45c48a; --neg:#ff7a84; --accent:#6d8bff; --chip:#2a3142;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--text); padding:16px; transition:background .2s, color .2s; }
     .wrap { max-width:480px; margin:0 auto; }
-    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+    .header-actions { display:flex; gap:8px; align-items:center; }
     h1 { font-size:26px; margin:0; letter-spacing:.5px; }
     h2 { font-size:17px; margin:0 0 12px; }
-    .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+    .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
     .row { margin-bottom:16px; }
     .row-head { display:flex; justify-content:space-between; font-weight:600; margin-bottom:6px; }
     .pos-title { color:var(--pos); }
     .neg-title { color:var(--neg); }
-    input[type=range] { width:100%; }
+    input[type=range] { width:100%; accent-color:var(--accent); }
     button { font:inherit; border:none; border-radius:10px; padding:10px 14px; cursor:pointer; }
-    .lang-btn { background:#e7ebf5; color:var(--text); }
+    .chip-btn { background:var(--chip); color:var(--text); }
     .save-btn { background:var(--accent); color:#fff; width:100%; font-weight:600; padding:12px; }
     .reset-btn { background:transparent; color:var(--neg); border:1px solid var(--neg); width:100%; margin-top:6px; }
     .msg { min-height:20px; text-align:center; color:var(--pos); font-size:14px; margin:8px 0 0; }
-    .stat { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eef0f6; }
+    .stat { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); }
     .stat:last-child { border-bottom:none; }
     .balance { font-weight:700; }
-    .muted { color:var(--muted); font-size:13px; }
+    .muted { color:var(--muted); font-size:13px; margin:4px 0 8px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
+      <button id="langBtn" class="chip-btn" type="button"></button>
       <h1 id="appTitle">Pulse</h1>
-      <button id="langBtn" class="lang-btn" type="button">English</button>
+      <div class="header-actions">
+        <button id="themeBtn" class="chip-btn" type="button" aria-label="theme">🌙</button>
+      </div>
     </header>
 
     <section class="card">
