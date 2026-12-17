@@ -327,8 +327,8 @@
 
         const showLabel = () => {
           labelLayer.textContent = '';
-          const text = svgEl('text', { x: cx, y: cy - 10 }, `point-label ${s.label}`);
-          text.textContent = String(value);
+          const text = svgEl('text', { x: cx, y: cy - 10, 'text-anchor': 'middle' }, `point-label ${s.label}`);
+          text.textContent = `${shortDate(day)} · ${value}`;
           labelLayer.appendChild(text);
         };
         dot.addEventListener('click', showLabel);
