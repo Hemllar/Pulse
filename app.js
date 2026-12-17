@@ -1,401 +1,768 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'personalMoodLog';
-  const LANG_KEY = 'pulseLang';
-  const THEME_KEY = 'pulseTheme';
+  // ---------- Constants ----------
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const LANG_ORDER = ['ar', 'en', 'ru'];
-  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const KEY_DATA = 'personalMoodLog';
+  const KEY_LANG = 'pulseLang';
+  const KEY_THEME = 'pulseTheme';
+  const APP_NAME = 'pulse';
+  const DATA_VERSION = 1;
+  const MAX_NOTE = 200;
 
+  // ---------- Translations (textContent only) ----------
   const I18N = {
     ar: {
-      title: '❤️ Pulse', logTitle: '📝 تسجيل اليوم', pos: '😊 إيجابي', neg: '😔 سلبي',
-      save: '💾 حفظ', saved: 'تم الحفظ ✨', storageFull: 'مساحة التخزين ممتلئة',
-      invalid: 'بيانات غير صالحة', future: 'لا يمكن تسجيل تاريخ مستقبلي',
-      statsTitle: '📊 الإحصائيات', period: 'الفترة', balance: 'الرصيد',
-      p7: 'آخر 7 أيام', p30: 'آخر 30 يوم', p365: 'آخر 365 يوم',
-      chartTitle: '📈 الاتجاه', legPos: 'إيجابي', legNeg: 'سلبي',
-      tapHint: 'اضغط على نقطة لعرض قيمتها', reset: '♻️ إعادة ضبط التطبيق',
-      resetConfirm: '⚠️ اضغط مرة أخرى للتأكيد', resetDone: 'تمت إعادة الضبط',
-      noData: 'لا توجد بيانات بعد'
+      dir: 'rtl', title: 'Fox 🦊 Pulse', entryTitle: 'الإدخال اليومي', date: 'التاريخ',
+      pos: 'إيجابي', neg: 'سلبي', note: 'ملاحظة', save: 'حفظ', clear: 'مسح',
+      saved: 'تم الحفظ', invalidDate: 'تاريخ غير صالح', statsTitle: 'إحصاءات متحركة',
+      s7: 'آخر 7 أيام', s30: 'آخر 30 يومًا', s365: 'آخر 365 يومًا', streak: 'سلسلة التسجيل',
+      days: 'يوم', monthTitle: 'ملخص الشهر', totalPos: 'مجموع الإيجابي', totalNeg: 'مجموع السلبي',
+      avg: 'المتوسط', count: 'أيام مسجلة', trendTitle: 'الاتجاه', legPos: 'إيجابي', legNeg: 'سلبي',
+      legAvg: 'المتوسط المتحرك (7 أيام)', patternTitle: 'النمط الأسبوعي', day: 'اليوم',
+      avgPos: 'متوسط الإيجابي', avgNeg: 'متوسط السلبي', entriesTitle: 'المدخلات',
+      noEntries: 'لا توجد مدخلات بعد', dataTitle: 'البيانات', export: 'تصدير JSON',
+      import: 'استيراد JSON', importOk: 'تم الاستيراد بنجاح', importErr: 'ملف غير صالح',
+      reset: 'إعادة ضبط التطبيق', confirmReset: 'تأكيد الإعادة', cancel: 'إلغاء',
+      resetDone: 'تمت إعادة الضبط', chartDesc: 'درجات إيجابية وسلبية عبر الزمن مع متوسط متحرك لسبعة أيام.',
+      days7: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
+      theme: 'الوضع الداكن', langBtn: 'AR / EN / RU'
     },
     en: {
-      title: '❤️ Pulse', logTitle: '📝 Log today', pos: '😊 Positive', neg: '😔 Negative',
-      save: '💾 Save', saved: 'Saved ✨', storageFull: 'Storage is full',
-      invalid: 'Invalid data', future: 'Future dates are not allowed',
-      statsTitle: '📊 Statistics', period: 'Period', balance: 'Balance',
-      p7: 'Last 7 days', p30: 'Last 30 days', p365: 'Last 365 days',
-      chartTitle: '📈 Trend', legPos: 'Positive', legNeg: 'Negative',
-      tapHint: 'Tap a point to see its value', reset: '♻️ Reset app',
-      resetConfirm: '⚠️ Tap again to confirm', resetDone: 'App has been reset',
-      noData: 'No data yet'
+      dir: 'ltr', title: 'Fox 🦊 Pulse', entryTitle: 'Daily entry', date: 'Date',
+      pos: 'Positive', neg: 'Negative', note: 'Note', save: 'Save', clear: 'Clear',
+      saved: 'Saved', invalidDate: 'Invalid date', statsTitle: 'Rolling statistics',
+      s7: 'Last 7 days', s30: 'Last 30 days', s365: 'Last 365 days', streak: 'Recording streak',
+      days: 'days', monthTitle: 'Monthly summary', totalPos: 'Total positive', totalNeg: 'Total negative',
+      avg: 'Average', count: 'Logged days', trendTitle: 'Trend', legPos: 'Positive', legNeg: 'Negative',
+      legAvg: '7-day average', patternTitle: 'Weekly pattern', day: 'Day',
+      avgPos: 'Avg positive', avgNeg: 'Avg negative', entriesTitle: 'Entries',
+      noEntries: 'No entries yet', dataTitle: 'Data', export: 'Export JSON',
+      import: 'Import JSON', importOk: 'Imported successfully', importErr: 'Invalid file',
+      reset: 'Reset App', confirmReset: 'Confirm reset', cancel: 'Cancel',
+      resetDone: 'App reset', chartDesc: 'Positive and negative scores over time, with a 7-day moving average.',
+      days7: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      theme: 'Dark mode', langBtn: 'AR / EN / RU'
     },
     ru: {
-      title: '❤️ Pulse', logTitle: '📝 Запись за день', pos: '😊 Позитив', neg: '😔 Негатив',
-      save: '💾 Сохранить', saved: 'Сохранено ✨', storageFull: 'Память заполнена',
-      invalid: 'Некорректные данные', future: 'Будущие даты недоступны',
-      statsTitle: '📊 Статистика', period: 'Период', balance: 'Баланс',
-      p7: 'Последние 7 дней', p30: 'Последние 30 дней', p365: 'Последние 365 дней',
-      chartTitle: '📈 Тренд', legPos: 'Позитив', legNeg: 'Негатив',
-      tapHint: 'Нажмите на точку, чтобы увидеть значение', reset: '♻️ Сбросить приложение',
-      resetConfirm: '⚠️ Нажмите ещё раз для подтверждения', resetDone: 'Приложение сброшено',
-      noData: 'Данных пока нет'
+      dir: 'ltr', title: 'Fox 🦊 Pulse', entryTitle: 'Ежедневная запись', date: 'Дата',
+      pos: 'Позитив', neg: 'Негатив', note: 'Заметка', save: 'Сохранить', clear: 'Очистить',
+      saved: 'Сохранено', invalidDate: 'Неверная дата', statsTitle: 'Скользящая статистика',
+      s7: 'Последние 7 дней', s30: 'Последние 30 дней', s365: 'Последние 365 дней', streak: 'Серия записей',
+      days: 'дн.', monthTitle: 'Сводка за месяц', totalPos: 'Сумма позитива', totalNeg: 'Сумма негатива',
+      avg: 'Среднее', count: 'Дней с записями', trendTitle: 'Тренд', legPos: 'Позитив', legNeg: 'Негатив',
+      legAvg: 'Среднее за 7 дней', patternTitle: 'Недельная закономерность', day: 'День',
+      avgPos: 'Средний позитив', avgNeg: 'Средний негатив', entriesTitle: 'Записи',
+      noEntries: 'Записей пока нет', dataTitle: 'Данные', export: 'Экспорт JSON',
+      import: 'Импорт JSON', importOk: 'Импорт выполнен', importErr: 'Неверный файл',
+      reset: 'Сбросить приложение', confirmReset: 'Подтвердить сброс', cancel: 'Отмена',
+      resetDone: 'Приложение сброшено', chartDesc: 'Позитивные и негативные оценки во времени со скользящим средним за 7 дней.',
+      days7: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
+      theme: 'Тёмная тема', langBtn: 'AR / EN / RU'
     }
   };
 
-  const LANG_NAMES = {
-    ar: { ar: 'العربية', en: 'الإنجليزية', ru: 'الروسية' },
-    en: { ar: 'Arabic', en: 'English', ru: 'Russian' },
-    ru: { ar: 'Арабский', en: 'Английский', ru: 'Русский' }
-  };
+  // ---------- State ----------
+  let lang = 'en';
+  let theme = 'light';
+  let data = { appName: APP_NAME, version: DATA_VERSION, entries: {} };
 
-  let lang = 'ar';
-  let data = {};
-  let chartRange = 7;
-  let resetArmed = false;
-  let resetTimer = null;
-
+  // ---------- DOM helpers ----------
   const $ = (id) => document.getElementById(id);
-  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
-  // ---------- Dates ----------
-  function formatDate(d) {
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
-  function todayStr() { return formatDate(new Date()); }
-  function parseDate(str) {
+  // ---------- Date helpers ----------
+  function isValidDate(str) {
+    if (typeof str !== 'string' || !DATE_RE.test(str)) return false;
     const [y, m, d] = str.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+
+  function toKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseKey(key) {
+    const [y, m, d] = key.split('-').map(Number);
     return new Date(y, m - 1, d);
   }
-  function addDays(str, n) {
-    const d = parseDate(str);
-    d.setDate(d.getDate() + n);
-    return formatDate(d);
+
+  function addDays(key, n) {
+    const dt = parseKey(key);
+    dt.setDate(dt.getDate() + n);
+    return toKey(dt);
   }
 
-  // ---------- Storage ----------
+  function todayKey() {
+    return toKey(new Date());
+  }
+
+  // ---------- Validation / storage ----------
   function isValidScore(v) {
     return Number.isInteger(v) && v >= 0 && v <= 10;
   }
 
+  function sanitizeEntries(raw) {
+    const clean = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return clean;
+    for (const key of Object.keys(raw)) {
+      const e = raw[key];
+      if (!isValidDate(key) || !e || typeof e !== 'object') continue;
+      if (!isValidScore(e.pos) || !isValidScore(e.neg)) continue;
+      const note = typeof e.note === 'string' ? e.note.slice(0, MAX_NOTE) : '';
+      clean[key] = { pos: e.pos, neg: e.neg, note };
+    }
+    return clean;
+  }
+
   function loadData() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return {};
+      const raw = localStorage.getItem(KEY_DATA);
+      if (!raw) return;
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-      const clean = {};
-      for (const key of Object.keys(parsed)) {
-        const entry = parsed[key];
-        if (DATE_RE.test(key) && entry && isValidScore(entry.p) && isValidScore(entry.n)) {
-          clean[key] = { p: entry.p, n: entry.n };
-        }
+      if (parsed && parsed.appName === APP_NAME && parsed.version === DATA_VERSION) {
+        data.entries = sanitizeEntries(parsed.entries);
       }
-      return clean;
-    } catch (e) {
-      return {};
+    } catch (_) {
+      data.entries = {};
     }
   }
 
   function saveData() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(KEY_DATA, JSON.stringify(data));
       return true;
-    } catch (e) {
-      showMsg($('msg'), t('storageFull'), true);
+    } catch (_) {
       return false;
     }
   }
 
-  // ---------- Helpers ----------
-  function t(key) { return I18N[lang][key]; }
-
-  function showMsg(el, text, isError) {
-    el.textContent = text;
-    el.style.color = isError ? 'var(--neg)' : 'var(--muted)';
+  // ---------- Language ----------
+  function t(key) {
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
   }
 
-  function applyLanguage(newLang) {
-    lang = I18N[newLang] ? newLang : 'ar';
-    localStorage.setItem(LANG_KEY, lang);
+  function applyLang() {
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = t('dir');
+    document.documentElement.dataset.lang = lang;
 
     const set = (id, key) => { $(id).textContent = t(key); };
-    set('title', 'title'); set('logTitle', 'logTitle'); set('posLabel', 'pos');
-    set('negLabel', 'neg'); set('saveBtn', 'save'); set('statsTitle', 'statsTitle');
-    set('thPeriod', 'period'); set('thBalance', 'balance'); set('chartTitle', 'chartTitle');
-    set('legPos', 'legPos'); set('legNeg', 'legNeg'); set('tapHint', 'tapHint');
+    set('appTitle', 'title');
+    set('entryTitle', 'entryTitle');
+    set('dateLabel', 'date');
+    set('posLabel', 'pos');
+    set('negLabel', 'neg');
+    set('noteLabel', 'note');
+    set('saveBtn', 'save');
+    set('clearEntryBtn', 'clear');
+    set('statsTitle', 'statsTitle');
+    set('stat7Label', 's7');
+    set('stat30Label', 's30');
+    set('stat365Label', 's365');
+    set('streakLabel', 'streak');
+    set('monthTitle', 'monthTitle');
+    set('mTotalPosLabel', 'totalPos');
+    set('mTotalNegLabel', 'totalNeg');
+    set('mAvgLabel', 'avg');
+    set('mCountLabel', 'count');
+    set('trendTitle', 'trendTitle');
+    set('legPos', 'legPos');
+    set('legNeg', 'legNeg');
+    set('legAvg', 'legAvg');
+    set('patternTitle', 'patternTitle');
+    set('thDay', 'day');
+    set('thAvgPos', 'avgPos');
+    set('thAvgNeg', 'avgNeg');
+    set('historyTitle', 'entriesTitle');
+    set('dataTitle', 'dataTitle');
+    set('exportBtn', 'export');
+    set('importLabel', 'import');
     set('resetBtn', 'reset');
-    if (resetArmed) $('resetBtn').textContent = t('resetConfirm');
+    set('resetConfirmBtn', 'confirmReset');
+    set('resetCancelBtn', 'cancel');
+    set('chartDesc', 'chartDesc');
+    $('chartDesc').textContent = t('chartDesc');
+    $('langBtn').textContent = t('langBtn');
+    $('themeBtn').setAttribute('aria-label', t('theme'));
 
-    const next = LANG_ORDER[(LANG_ORDER.indexOf(lang) + 1) % LANG_ORDER.length];
-    $('langBtn').textContent = LANG_NAMES[lang][next];
+    $('entryDate').setAttribute('aria-label', t('date'));
+    $('positiveSlider').setAttribute('aria-label', `${t('pos')} 0-10`);
+    $('negativeSlider').setAttribute('aria-label', `${t('neg')} 0-10`);
+    $('noteInput').setAttribute('aria-label', t('note'));
 
-    renderStats();
-    renderChart();
+    loadEntryIntoForm($('entryDate').value || todayKey());
+    renderAll();
   }
 
-  function nextLanguage() {
-    const idx = LANG_ORDER.indexOf(lang);
-    applyLanguage(LANG_ORDER[(idx + 1) % LANG_ORDER.length]);
+  function nextLang() {
+    const i = LANG_ORDER.indexOf(lang);
+    lang = LANG_ORDER[(i + 1) % LANG_ORDER.length];
+    try { localStorage.setItem(KEY_LANG, lang); } catch (_) { /* ignore */ }
+    applyLang();
+  }
+
+  function loadLang() {
+    let saved = null;
+    try { saved = localStorage.getItem(KEY_LANG); } catch (_) { /* ignore */ }
+    lang = LANG_ORDER.includes(saved) ? saved : 'en';
   }
 
   // ---------- Theme ----------
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    $('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+  function resolveTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem(KEY_THEME); } catch (_) { /* ignore */ }
+    if (saved === 'dark' || saved === 'light') return saved;
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) return tg.colorScheme;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
-  function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'dark' || saved === 'light') return applyTheme(saved);
-    if (tg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) return applyTheme(tg.colorScheme);
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(prefersDark ? 'dark' : 'light');
+  function applyTheme(value) {
+    theme = value;
+    document.documentElement.dataset.theme = value;
   }
 
   function toggleTheme() {
-    const current = document.documentElement.getAttribute('data-theme');
-    const next = current === 'dark' ? 'light' : 'dark';
-    localStorage.setItem(THEME_KEY, next);
+    const next = theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(KEY_THEME, next); } catch (_) { /* ignore */ }
     applyTheme(next);
+    renderChart();
   }
 
-  // ---------- Log entry ----------
-  function loadEntryIntoForm(dateStr) {
-    const entry = data[dateStr];
-    $('posSlider').value = entry ? entry.p : 5;
-    $('negSlider').value = entry ? entry.n : 5;
-    $('posVal').textContent = $('posSlider').value;
-    $('negVal').textContent = $('negSlider').value;
+  // ---------- Form ----------
+  function setScoreOutputs() {
+    $('positiveOut').textContent = $('positiveSlider').value;
+    $('negativeOut').textContent = $('negativeSlider').value;
   }
 
-  function initLogDate() {
-    const input = $('logDate');
-    input.max = todayStr();
-    input.value = todayStr();
-    loadEntryIntoForm(input.value);
+  function updateNoteCounter() {
+    const len = $('noteInput').value.length;
+    $('noteCounter').textContent = `${len}/${MAX_NOTE}`;
+  }
+
+  function loadEntryIntoForm(key) {
+    const e = data.entries[key];
+    $('positiveSlider').value = e ? e.pos : 5;
+    $('negativeSlider').value = e ? e.neg : 5;
+    $('noteInput').value = e ? e.note : '';
+    setScoreOutputs();
+    updateNoteCounter();
   }
 
   function onDateChange() {
-    const value = $('logDate').value;
-    if (!DATE_RE.test(value)) return;
-    if (value > todayStr()) {
-      showMsg($('dateMsg'), t('future'), true);
-      $('logDate').value = todayStr();
-      return loadEntryIntoForm(todayStr());
+    const key = $('entryDate').value;
+    if (!isValidDate(key)) {
+      $('dateError').textContent = t('invalidDate');
+      return;
     }
-    showMsg($('dateMsg'), '', false);
-    loadEntryIntoForm(value);
+    $('dateError').textContent = '';
+    loadEntryIntoForm(key);
   }
 
-  function onSave() {
-    const date = $('logDate').value;
-    const p = Number($('posSlider').value);
-    const n = Number($('negSlider').value);
-    if (!DATE_RE.test(date) || date > todayStr() || !isValidScore(p) || !isValidScore(n)) {
-      return showMsg($('msg'), t('invalid'), true);
+  function saveEntry() {
+    const key = $('entryDate').value;
+    if (!isValidDate(key)) {
+      $('dateError').textContent = t('invalidDate');
+      $('entryDate').focus();
+      return;
     }
-    data[date] = { p, n };
-    if (saveData()) {
-      showMsg($('msg'), t('saved'), false);
-      renderStats();
-      renderChart();
-    }
+    $('dateError').textContent = '';
+    const note = $('noteInput').value.slice(0, MAX_NOTE);
+    data.entries[key] = {
+      pos: Number($('positiveSlider').value),
+      neg: Number($('negativeSlider').value),
+      note
+    };
+    const ok = saveData();
+    $('saveStatus').textContent = ok ? t('saved') : '';
+    renderAll();
   }
 
-  function onSliderInput() {
-    $('posVal').textContent = $('posSlider').value;
-    $('negVal').textContent = $('negSlider').value;
+  function clearEntry() {
+    const key = $('entryDate').value;
+    if (!isValidDate(key)) return;
+    delete data.entries[key];
+    saveData();
+    loadEntryIntoForm(key);
+    renderAll();
   }
 
   // ---------- Statistics ----------
-  function sumRange(days) {
-    const end = todayStr();
-    const start = addDays(end, -(days - 1));
-    let p = 0, n = 0, count = 0;
-    for (const key of Object.keys(data)) {
-      if (key >= start && key <= end) {
-        p += data[key].p;
-        n += data[key].n;
+  function sumWindow(days) {
+    const today = todayKey();
+    let pos = 0;
+    let neg = 0;
+    for (let i = 0; i < days; i++) {
+      const e = data.entries[addDays(today, -i)];
+      if (e) { pos += e.pos; neg += e.neg; }
+    }
+    return { pos, neg };
+  }
+
+  function renderRolling() {
+    const w7 = sumWindow(7);
+    const w30 = sumWindow(30);
+    const w365 = sumWindow(365);
+    $('pos7').textContent = w7.pos;   $('neg7').textContent = w7.neg;
+    $('pos30').textContent = w30.pos; $('neg30').textContent = w30.neg;
+    $('pos365').textContent = w365.pos; $('neg365').textContent = w365.neg;
+  }
+
+  function computeStreak() {
+    let cursor = todayKey();
+    // If today is not logged yet, the streak may still continue from yesterday.
+    if (!data.entries[cursor]) cursor = addDays(cursor, -1);
+    let streak = 0;
+    while (data.entries[cursor]) {
+      streak++;
+      cursor = addDays(cursor, -1);
+    }
+    return streak;
+  }
+
+  function renderStreak() {
+    $('streakValue').textContent = `${computeStreak()} ${t('days')}`;
+  }
+
+  function renderMonthly() {
+    const now = new Date();
+    const prefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-`;
+    let pos = 0;
+    let neg = 0;
+    let count = 0;
+    for (const key of Object.keys(data.entries)) {
+      if (key.startsWith(prefix)) {
+        pos += data.entries[key].pos;
+        neg += data.entries[key].neg;
         count++;
       }
     }
-    return { p, n, count };
+    const avg = count ? ((pos + neg) / (2 * count)).toFixed(1) : '0';
+    $('mTotalPos').textContent = pos;
+    $('mTotalNeg').textContent = neg;
+    $('mAvg').textContent = avg;
+    $('mCount').textContent = count;
   }
 
-  function renderStats() {
-    const body = $('statsBody');
-    body.textContent = '';
-    const periods = [['p7', 7], ['p30', 30], ['p365', 365]];
-    for (const [labelKey, days] of periods) {
-      const { p, n, count } = sumRange(days);
-      const tr = document.createElement('tr');
-      const cells = [t(labelKey), String(p), String(n), (p - n >= 0 ? '+' : '') + (p - n)];
-      cells.forEach((text, i) => {
-        const td = document.createElement('td');
-        td.textContent = text;
-        if (i === 3) td.style.color = p - n >= 0 ? 'var(--pos)' : 'var(--neg)';
-        tr.appendChild(td);
-      });
-      body.appendChild(tr);
-    }
-  }
-
-  // ---------- Chart ----------
-  function svgEl(tag, attrs, cls) {
-    const el = document.createElementNS(SVG_NS, tag);
-    for (const k of Object.keys(attrs || {})) el.setAttribute(k, attrs[k]);
-    if (cls) el.setAttribute('class', cls);
-    return el;
-  }
-
-  function shortDate(str) {
-    const d = parseDate(str);
-    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
-  }
-
-  function renderChart() {
-    const box = $('chartBox');
-    box.textContent = '';
-
-    const W = 320, H = 180, padL = 30, padR = 14, padT = 16, padB = 26;
-    const N = chartRange;
-    const end = todayStr();
-    const days = [];
-    for (let i = N - 1; i >= 0; i--) days.push(addDays(end, -i));
-
-    const xAt = (i) => padL + (N === 1 ? 0 : i * (W - padL - padR) / (N - 1));
-    const yAt = (v) => padT + ((10 - v) / 10) * (H - padT - padB);
-
-    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
-
-    // Grid and axis labels (scale 0 to 10)
-    [0, 5, 10].forEach((v) => {
-      svg.appendChild(svgEl('line', { x1: padL, x2: W - padR, y1: yAt(v), y2: yAt(v) }, 'grid'));
-      const label = svgEl('text', { x: 4, y: yAt(v) + 4 }, 'axis');
-      label.textContent = String(v);
-      svg.appendChild(label);
-    });
-
-    // Date labels (first and last)
-    const first = svgEl('text', { x: padL, y: H - 6 }, 'axis');
-    first.textContent = shortDate(days[0]);
-    const last = svgEl('text', { x: W - padR, y: H - 6, 'text-anchor': 'end' }, 'axis');
-    last.textContent = shortDate(days[N - 1]);
-    svg.appendChild(first);
-    svg.appendChild(last);
-
-    // Lines (break where data is missing)
-    const series = [
-      { key: 'p', line: 'line-pos', dot: 'dot-pos', label: 'label-pos' },
-      { key: 'n', line: 'line-neg', dot: 'dot-neg', label: 'label-neg' }
-    ];
-
-    const hasNoData = days.every((d) => !data[d]);
-    if (hasNoData) {
-      const msg = svgEl('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle' }, 'axis');
-      msg.textContent = t('noData');
-      svg.appendChild(msg);
-    }
-
-    series.forEach((s) => {
-      let d = '';
-      days.forEach((day, i) => {
-        if (!data[day]) return;
-        const cmd = d === '' || !data[days[i - 1]] ? 'M' : 'L';
-        d += `${cmd}${xAt(i)},${yAt(data[day][s.key])} `;
-      });
-      if (d) svg.appendChild(svgEl('path', { d: d.trim() }, s.line));
-    });
-
-    // Points with tap-to-show bubbles (date and value)
-    const labelLayer = svgEl('g', {});
-    svg.appendChild(labelLayer);
-
-    series.forEach((s) => {
-      days.forEach((day, i) => {
-        if (!data[day]) return;
-        const value = data[day][s.key];
-        const cx = xAt(i), cy = yAt(value);
-        const dot = svgEl('circle', { cx, cy, r: 5, tabindex: 0 }, `dot ${s.dot}`);
-        const title = svgEl('title', {});
-        title.textContent = `${shortDate(day)} · ${t(s.key === 'p' ? 'legPos' : 'legNeg')}: ${value}`;
-        dot.appendChild(title);
-
-        const showLabel = () => {
-          labelLayer.textContent = '';
-          const anchor = cx > W - 60 ? 'end' : (cx < 60 ? 'start' : 'middle');
-          const text = svgEl('text', { x: cx, y: cy - 10, 'text-anchor': anchor }, `point-label ${s.label}`);
-          text.textContent = `${shortDate(day)} · ${value}`;
-          labelLayer.appendChild(text);
-        };
-        dot.addEventListener('click', showLabel);
-        dot.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showLabel(); }
-        });
-        svg.appendChild(dot);
-      });
-    });
-
-    box.appendChild(svg);
-  }
-
-  function setChartRange(days) {
-    chartRange = days;
-    $('range7').classList.toggle('active', days === 7);
-    $('range30').classList.toggle('active', days === 30);
-    renderChart();
-  }
-
-  // ---------- Reset ----------
-  function onReset() {
-    const btn = $('resetBtn');
-    if (!resetArmed) {
-      resetArmed = true;
-      btn.textContent = t('resetConfirm');
-      resetTimer = setTimeout(() => {
-        resetArmed = false;
-        btn.textContent = t('reset');
-      }, 4000);
+  // ---------- History list (textContent only) ----------
+  function renderHistory() {
+    const list = $('historyList');
+    list.textContent = '';
+    const keys = Object.keys(data.entries).sort().reverse().slice(0, 10);
+    if (keys.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'hint';
+      p.textContent = t('noEntries');
+      list.appendChild(p);
       return;
     }
-    clearTimeout(resetTimer);
-    resetArmed = false;
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
-    data = {};
-    btn.textContent = t('reset');
-    initLogDate();
-    renderStats();
-    renderChart();
-    showMsg($('msg'), t('resetDone'), false);
+    for (const key of keys) {
+      const e = data.entries[key];
+      const card = document.createElement('div');
+      card.className = 'stat';
+      card.style.marginBottom = '8px';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', `${key}: ${t('pos')} ${e.pos}, ${t('neg')} ${e.neg}`);
+
+      const head = document.createElement('div');
+      head.className = 'value';
+      head.textContent = key;
+
+      const scores = document.createElement('div');
+      scores.textContent = `${t('pos')}: ${e.pos} · ${t('neg')}: ${e.neg}`;
+
+      card.appendChild(head);
+      card.appendChild(scores);
+      if (e.note) {
+        const note = document.createElement('div');
+        note.className = 'hint';
+        note.textContent = e.note;
+        card.appendChild(note);
+      }
+
+      const open = () => {
+        $('entryDate').value = key;
+        loadEntryIntoForm(key);
+        $('entryDate').focus();
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          open();
+        }
+      });
+      list.appendChild(card);
+    }
+  }
+
+  // ---------- Render orchestration ----------
+  function renderAll() {
+    renderRolling();
+    renderStreak();
+    renderMonthly();
+    renderHistory();
+    if (typeof window.__pulseRenderExtras === 'function') {
+      window.__pulseRenderExtras();
+    }
   }
 
   // ---------- Init ----------
   function init() {
-    if (tg && typeof tg.ready === 'function') { tg.ready(); tg.expand(); }
+    if (window.Telegram && window.Telegram.WebApp) {
+      try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (_) { /* ignore */ }
+    }
 
-    data = loadData();
-    initTheme();
+    loadData();
+    loadLang();
+    applyTheme(resolveTheme());
 
-    const savedLang = localStorage.getItem(LANG_KEY);
-    lang = I18N[savedLang] ? savedLang : 'ar';
+    $('entryDate').max = todayKey();
+    $('entryDate').value = todayKey();
 
+    $('positiveSlider').addEventListener('input', setScoreOutputs);
+    $('negativeSlider').addEventListener('input', setScoreOutputs);
+    $('noteInput').addEventListener('input', updateNoteCounter);
+    $('entryDate').addEventListener('change', onDateChange);
+    $('saveBtn').addEventListener('click', saveEntry);
+    $('clearEntryBtn').addEventListener('click', clearEntry);
+    $('langBtn').addEventListener('click', nextLang);
     $('themeBtn').addEventListener('click', toggleTheme);
-    $('langBtn').addEventListener('click', nextLanguage);
-    $('logDate').addEventListener('change', onDateChange);
-    $('posSlider').addEventListener('input', onSliderInput);
-    $('negSlider').addEventListener('input', onSliderInput);
-    $('saveBtn').addEventListener('click', onSave);
-    $('range7').addEventListener('click', () => setChartRange(7));
-    $('range30').addEventListener('click', () => setChartRange(30));
-    $('resetBtn').addEventListener('click', onReset);
 
-    initLogDate();
-    applyLanguage(lang);
+    applyLang();
+  }
+    // ---------- Chart ----------
+  const CHART_DAYS = 30;
+  const W = 600;
+  const H = 260;
+  const PAD = { l: 36, r: 16, t: 16, b: 36 };
+  const plotW = W - PAD.l - PAD.r;
+  const plotH = H - PAD.t - PAD.b;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  let chartHits = [];
+  let activeIdx = 0;
+
+  function svgEl(name, attrs) {
+    const el = document.createElementNS(SVG_NS, name);
+    for (const k of Object.keys(attrs)) el.setAttribute(k, String(attrs[k]));
+    return el;
   }
 
-  init();
+  function dayKeys(n) {
+    const today = todayKey();
+    const out = [];
+    for (let i = n - 1; i >= 0; i--) out.push(addDays(today, -i));
+    return out;
+  }
+
+  function xFor(i, n) {
+    return PAD.l + (n <= 1 ? plotW / 2 : (plotW * i) / (n - 1));
+  }
+
+  function yFor(v) {
+    return PAD.t + plotH * (1 - v / 10);
+  }
+
+  function fmtDM(key) {
+    return `${key.slice(8, 10)}/${key.slice(5, 7)}`;
+  }
+
+  // Start/end alignment near the edges prevents clipping; middle elsewhere.
+  function alignFor(frac) {
+    if (frac < 0.1) return 'start';
+    if (frac > 0.9) return 'end';
+    return 'middle';
+  }
+
+  function buildPath(points) {
+    let d = '';
+    let pen = false;
+    for (const p of points) {
+      if (!p) { pen = false; continue; }
+      d += `${pen ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)} `;
+      pen = true;
+    }
+    return d.trim();
+  }
+
+  function renderChart() {
+    const grid = $('gridLayer');
+    const lines = $('lineLayer');
+    const pts = $('pointLayer');
+    const labels = $('labelLayer');
+    [grid, lines, pts, labels].forEach((g) => { g.textContent = ''; });
+
+    const keys = dayKeys(CHART_DAYS);
+    const n = keys.length;
+
+    // Grid lines at 0, 5, 10
+    [0, 5, 10].forEach((v) => {
+      const y = yFor(v);
+      const ln = svgEl('line', { x1: PAD.l, y1: y, x2: W - PAD.r, y2: y });
+      ln.style.stroke = 'var(--grid)';
+      grid.appendChild(ln);
+      const tx = svgEl('text', { x: PAD.l - 6, y: y + 4, 'text-anchor': 'end' });
+      tx.style.fill = 'var(--muted)';
+      tx.style.fontSize = '11px';
+      tx.textContent = String(v);
+      grid.appendChild(tx);
+    });
+
+    chartHits = [];
+    const posPts = [];
+    const negPts = [];
+    const avgPts = [];
+
+    keys.forEach((key, i) => {
+      const x = xFor(i, n);
+      const e = data.entries[key];
+      if (e) {
+        const hit = { i, key, x, pos: e.pos, neg: e.neg, yPos: yFor(e.pos), yNeg: yFor(e.neg) };
+        chartHits.push(hit);
+        posPts.push({ x, y: hit.yPos });
+        negPts.push({ x, y: hit.yNeg });
+      } else {
+        posPts.push(null);
+        negPts.push(null);
+      }
+
+      // 7-day moving average over the daily mean of pos and neg, looking back across all data.
+      let sum = 0;
+      let count = 0;
+      for (let k = 0; k < 7; k++) {
+        const ek = data.entries[addDays(key, -k)];
+        if (ek) { sum += (ek.pos + ek.neg) / 2; count++; }
+      }
+      avgPts.push(count ? { x, y: yFor(sum / count) } : null);
+    });
+
+    const addPath = (points, color, dashed) => {
+      const attrs = { d: buildPath(points), fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
+      if (dashed) attrs['stroke-dasharray'] = '6 4';
+      const p = svgEl('path', attrs);
+      p.style.stroke = color;
+      lines.appendChild(p);
+    };
+    addPath(avgPts, 'var(--avg)', true);
+    addPath(posPts, 'var(--pos)', false);
+    addPath(negPts, 'var(--neg)', false);
+
+    chartHits.forEach((h) => {
+      pts.appendChild(svgEl('circle', { cx: h.x, cy: h.yPos, r: 3.5 })).style.fill = 'var(--pos)';
+      pts.appendChild(svgEl('circle', { cx: h.x, cy: h.yNeg, r: 3.5 })).style.fill = 'var(--neg)';
+    });
+
+    keys.forEach((key, i) => {
+      if (i % 5 !== 0 && i !== n - 1) return;
+      const tx = svgEl('text', { x: xFor(i, n), y: H - PAD.b + 18, 'text-anchor': alignFor(i / (n - 1)) });
+      tx.style.fill = 'var(--muted)';
+      tx.style.fontSize = '11px';
+      tx.textContent = fmtDM(key);
+      labels.appendChild(tx);
+    });
+
+    activeIdx = Math.min(activeIdx, Math.max(chartHits.length - 1, 0));
+    hideTooltip();
+  }
+
+  function showTooltip(idx) {
+    if (!chartHits.length) { hideTooltip(); return; }
+    activeIdx = (idx + chartHits.length) % chartHits.length;
+    const h = chartHits[activeIdx];
+    const svg = $('trendChart');
+    const box = $('chartBox');
+    const sr = svg.getBoundingClientRect();
+    const br = box.getBoundingClientRect();
+    const s = sr.width / W;
+
+    const topValue = Math.max(h.pos, h.neg);
+    const px = (sr.left - br.left) + h.x * s;
+    const py = (sr.top - br.top) + yFor(topValue) * s;
+
+    const tip = $('tooltip');
+    tip.textContent = `${fmtDM(h.key)} · ${t('pos')} ${h.pos} · ${t('neg')} ${h.neg}`;
+
+    const align = alignFor(h.i / (CHART_DAYS - 1));
+    const tx = align === 'start' ? '0' : align === 'end' ? '-100%' : '-50%';
+    // At the top of the scale (value 10), the bubble moves below the point to avoid clipping.
+    const below = topValue === 10;
+    const ty = below ? '12px' : 'calc(-100% - 10px)';
+
+    tip.style.left = `${px}px`;
+    tip.style.top = `${py}px`;
+    tip.style.transform = `translate(${tx}, ${ty})`;
+    tip.style.display = 'block';
+  }
+
+  function hideTooltip() {
+    $('tooltip').style.display = 'none';
+  }
+
+  // ---------- Weekly pattern ----------
+  function renderPattern() {
+    const sums = Array.from({ length: 7 }, () => ({ pos: 0, neg: 0, count: 0 }));
+    for (const key of Object.keys(data.entries)) {
+      const dow = parseKey(key).getDay();
+      sums[dow].pos += data.entries[key].pos;
+      sums[dow].neg += data.entries[key].neg;
+      sums[dow].count++;
+    }
+    const body = $('patternBody');
+    body.textContent = '';
+    const names = I18N[lang].days7;
+    sums.forEach((s, dow) => {
+      const tr = document.createElement('tr');
+      const cells = [
+        names[dow],
+        s.count ? (s.pos / s.count).toFixed(1) : '—',
+        s.count ? (s.neg / s.count).toFixed(1) : '—'
+      ];
+      cells.forEach((text) => {
+        const td = document.createElement('td');
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  function renderExtras() {
+    renderChart();
+    renderPattern();
+  }
+  window.__pulseRenderExtras = renderExtras;
+
+  // ---------- Export / import ----------
+  const MAX_IMPORT_BYTES = 1000000;
+
+  function exportData() {
+    const payload = { appName: APP_NAME, version: DATA_VERSION, entries: data.entries };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fox-pulse-${todayKey()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  function importFile(ev) {
+    const input = ev.target;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const status = $('importStatus');
+    status.textContent = '';
+    if (file.size > MAX_IMPORT_BYTES) {
+      status.textContent = t('importErr');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || typeof parsed !== 'object' ||
+            parsed.appName !== APP_NAME || parsed.version !== DATA_VERSION) {
+          status.textContent = t('importErr');
+          return;
+        }
+        const clean = sanitizeEntries(parsed.entries);
+        Object.assign(data.entries, clean);
+        saveData();
+        renderAll();
+        status.style.color = 'var(--pos)';
+        status.textContent = `${t('importOk')} (${Object.keys(clean).length})`;
+      } catch (_) {
+        status.style.color = '';
+        status.textContent = t('importErr');
+      }
+    };
+    reader.onerror = () => { status.textContent = t('importErr'); };
+    reader.readAsText(file);
+  }
+
+  // ---------- Two-step reset ----------
+  function showResetConfirm(show) {
+    $('resetBtn').hidden = show;
+    $('resetConfirmBtn').hidden = !show;
+    $('resetCancelBtn').hidden = !show;
+    if (show) $('resetConfirmBtn').focus();
+  }
+
+  function confirmReset() {
+    data.entries = {};
+    try { localStorage.removeItem(KEY_DATA); } catch (_) { /* ignore */ }
+    showResetConfirm(false);
+    loadEntryIntoForm(todayKey());
+    renderAll();
+    $('saveStatus').textContent = t('resetDone');
+  }
+
+  // ---------- Extra listeners ----------
+  function initExtras() {
+    const svg = $('trendChart');
+
+    svg.addEventListener('pointermove', (e) => {
+      if (!chartHits.length) return;
+      const sr = svg.getBoundingClientRect();
+      const x = (e.clientX - sr.left) * (W / sr.width);
+      let best = 0;
+      let bestDist = Infinity;
+      chartHits.forEach((h, k) => {
+        const d = Math.abs(h.x - x);
+        if (d < bestDist) { bestDist = d; best = k; }
+      });
+      if (bestDist < 30) showTooltip(best); else hideTooltip();
+    });
+    svg.addEventListener('pointerleave', hideTooltip);
+
+    svg.addEventListener('focus', () => {
+      if (chartHits.length) showTooltip(activeIdx);
+    });
+    svg.addEventListener('blur', hideTooltip);
+    svg.addEventListener('keydown', (e) => {
+      if (!chartHits.length) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        showTooltip(activeIdx + (e.key === 'ArrowRight' ? 1 : -1));
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        showTooltip(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        showTooltip(chartHits.length - 1);
+      } else if (e.key === 'Escape') {
+        hideTooltip();
+      }
+    });
+
+    $('exportBtn').addEventListener('click', exportData);
+    $('importFile').addEventListener('change', importFile);
+    $('resetBtn').addEventListener('click', () => showResetConfirm(true));
+    $('resetConfirmBtn').addEventListener('click', confirmReset);
+    $('resetCancelBtn').addEventListener('click', () => showResetConfirm(false));
+  }
+
+  // Exposed for debugging and tests.
+  window.__pulse = { t, data: () => data, saveData, todayKey, addDays, isValidDate, sanitizeEntries, APP_NAME, DATA_VERSION, getLang: () => lang, getTheme: () => theme };
+
+  function boot() {
+    init();
+    initExtras();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })();
