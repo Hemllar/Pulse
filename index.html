@@ -1,126 +1,268 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
   <title>Pulse</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f4f6fa; --card: #ffffff; --text: #1d2330; --muted: #6b7280;
-      --accent: #3b82f6; --pos: #16a34a; --neg: #dc2626; --border: #e5e7eb;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2330;
+      --muted: #7a8193;
+      --border: #e3e6ef;
+      --pos: #22a06b;
+      --neg: #e5484d;
+      --accent: #6c5ce7;
+      --radius: 16px;
     }
+
     [data-theme="dark"] {
-      --bg: #0f1115; --card: #181b22; --text: #e8eaf0; --muted: #9aa3b2;
-      --accent: #60a5fa; --pos: #4ade80; --neg: #f87171; --border: #2a2f3a;
+      --bg: #151822;
+      --card: #1f2431;
+      --text: #eef0f6;
+      --muted: #9aa3b8;
+      --border: #2e3446;
+      --pos: #3ddc97;
+      --neg: #ff6b6b;
+      --accent: #a29bfe;
     }
+
     * { box-sizing: border-box; }
+
     body {
-      margin: 0; padding: 12px; background: var(--bg); color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
     }
-    input[type=range] { direction: ltr; width: 100%; }
-    input[type=date] { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-    h1 { font-size: 1.4rem; margin: 0; }
-    .tools { display: flex; gap: 6px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card h2 { font-size: 1rem; margin: 0 0 10px; }
-    .row { margin-bottom: 12px; }
-    .label { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 4px; }
-    .val { font-weight: 700; }
-    .pos-val { color: var(--pos); }
-    .neg-val { color: var(--neg); }
-    button {
-      font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); padding: 8px 12px;
+
+    .app { max-width: 480px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    button.primary { background: var(--accent); color: #fff; border: none; width: 100%; padding: 10px; font-weight: 600; }
-    button.danger { color: var(--neg); border-color: var(--neg); width: 100%; }
-    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .msg { min-height: 1.2em; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--border); }
-    th:first-child, td:first-child { text-align: start; }
-    .chart-controls { display: flex; gap: 6px; margin-bottom: 8px; }
-    #chartBox { width: 100%; }
-    #chartBox svg { width: 100%; height: auto; overflow: visible; display: block; }
-    .axis { fill: var(--muted); font-size: 11px; }
-    .grid { stroke: var(--border); stroke-width: 1; }
-    .line-pos { fill: none; stroke: var(--pos); stroke-width: 2; }
-    .line-neg { fill: none; stroke: var(--neg); stroke-width: 2; }
+
+    h1 { font-size: 22px; margin: 0; }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .btn-danger {
+      color: var(--neg);
+      border-color: var(--neg);
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 { font-size: 16px; margin: 0 0 12px; }
+
+    label.field { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+
+    .slider-row { margin-bottom: 14px; }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .slider-head output { font-weight: 700; }
+
+    /* Range inputs always run left-to-right, even in RTL layouts */
+    input[type="range"] {
+      direction: ltr;
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .slider-pos input[type="range"] { accent-color: var(--pos); }
+    .slider-neg input[type="range"] { accent-color: var(--neg); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-title { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 15px; font-weight: 700; }
+    .stat-value .p { color: var(--pos); }
+    .stat-value .n { color: var(--neg); }
+
+    .chart-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+
+    .chart-tabs .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .chart-box { width: 100%; }
+
+    .chart-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .axis-text { font-size: 11px; fill: var(--muted); }
+    .grid-line { stroke: var(--border); stroke-width: 1; }
+    .line-pos { fill: none; stroke: var(--pos); stroke-width: 2.5; }
+    .line-neg { fill: none; stroke: var(--neg); stroke-width: 2.5; }
     .dot { cursor: pointer; }
-    .dot-pos { fill: var(--pos); }
-    .dot-neg { fill: var(--neg); }
-    .point-label { font-size: 12px; font-weight: 700; text-anchor: middle; }
-    .label-pos { fill: var(--pos); }
-    .label-neg { fill: var(--neg); }
-    .legend { display: flex; gap: 12px; font-size: 0.8rem; color: var(--muted); margin-top: 6px; justify-content: center; }
-    .hint { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 4px; }
+    .dot.dot-pos { fill: var(--pos); }
+    .dot.dot-neg { fill: var(--neg); }
+
+    .bubble-bg { fill: var(--card); stroke-width: 1.5; }
+    .bubble-bg.label-pos { stroke: var(--pos); }
+    .bubble-bg.label-neg { stroke: var(--neg); }
+    .bubble-text { font-size: 12px; font-weight: 700; fill: var(--text); }
+
+    .message {
+      min-height: 20px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--pos);
+      margin-top: 8px;
+    }
+
+    .message.error { color: var(--neg); }
+
+    .hidden { display: none !important; }
+
+    /* RTL layout adjustments */
+    [dir="rtl"] .header-actions { flex-direction: row-reverse; }
+    [dir="rtl"] .stats-grid { direction: rtl; }
   </style>
 </head>
 <body>
-  <header>
-    <h1 id="title">❤️ Pulse</h1>
-    <div class="tools">
-      <button id="themeBtn" type="button" aria-label="theme">🌙</button>
-      <button id="langBtn" type="button">English</button>
+  <div class="app">
+    <header>
+      <h1 id="appTitle">❤️ Pulse</h1>
+      <div class="header-actions">
+        <button id="langToggle" class="btn" type="button">English</button>
+        <button id="themeToggle" class="btn" type="button" aria-label="Theme">🌙</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 id="entryTitle">📝 Today's entry</h2>
+      <label class="field" for="entryDate" id="dateLabel">Date</label>
+      <input type="date" id="entryDate">
+
+      <div class="slider-row slider-pos">
+        <div class="slider-head">
+          <span id="posLabel">Positive</span>
+          <output id="posValue" for="posSlider">5</output>
+        </div>
+        <input type="range" id="posSlider" min="1" max="10" step="1" value="5">
+      </div>
+
+      <div class="slider-row slider-neg">
+        <div class="slider-head">
+          <span id="negLabel">Negative</span>
+          <output id="negValue" for="negSlider">5</output>
+        </div>
+        <input type="range" id="negSlider" min="1" max="10" step="1" value="5">
+      </div>
+
+      <button id="saveBtn" class="btn btn-primary" type="button">💾 Save</button>
+      <div id="entryMessage" class="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="statsTitle">📊 Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-title" id="stat7Title">Last 7 days</div>
+          <div class="stat-value" id="stat7">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title" id="stat30Title">Last 30 days</div>
+          <div class="stat-value" id="stat30">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title" id="stat365Title">Last 365 days</div>
+          <div class="stat-value" id="stat365">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="chartTitle">📈 Trend</h2>
+      <div class="chart-tabs">
+        <button id="chart7Btn" class="btn active" type="button">7d</button>
+        <button id="chart30Btn" class="btn" type="button">30d</button>
+      </div>
+      <div id="chartBox" class="chart-box"></div>
+    </section>
+
+    <button id="resetBtn" class="btn btn-danger" type="button">♻️ Reset App</button>
+    <div id="resetConfirm" class="hidden">
+      <p id="resetWarning" class="message error">This will delete all entries. Are you sure?</p>
+      <button id="resetConfirmBtn" class="btn btn-danger" type="button">Yes, delete everything</button>
+      <button id="resetCancelBtn" class="btn btn-primary" type="button">Cancel</button>
     </div>
-  </header>
+  </div>
 
-  <section class="card">
-    <h2 id="logTitle">📝 تسجيل اليوم</h2>
-    <input type="date" id="logDate" aria-label="date">
-    <div class="msg" id="dateMsg"></div>
-
-    <div class="row">
-      <div class="label"><span id="posLabel">😊 إيجابي</span><span class="val pos-val" id="posVal">5</span></div>
-      <input type="range" id="posSlider" min="1" max="10" value="5">
-    </div>
-    <div class="row">
-      <div class="label"><span id="negLabel">😔 سلبي</span><span class="val neg-val" id="negVal">5</span></div>
-      <input type="range" id="negSlider" min="1" max="10" value="5">
-    </div>
-
-    <button class="primary" id="saveBtn" type="button">💾</button>
-    <div class="msg" id="msg"></div>
-  </section>
-
-  <section class="card">
-    <h2 id="statsTitle">📊 الإحصائيات</h2>
-    <table>
-      <thead>
-        <tr>
-          <th id="thPeriod">الفترة</th>
-          <th>😊</th>
-          <th>😔</th>
-          <th id="thBalance">الرصيد</th>
-        </tr>
-      </thead>
-      <tbody id="statsBody"></tbody>
-    </table>
-  </section>
-
-  <section class="card">
-    <h2 id="chartTitle">📈 الاتجاه</h2>
-    <div class="chart-controls">
-      <button type="button" id="range7" class="active">7</button>
-      <button type="button" id="range30">30</button>
-    </div>
-    <div id="chartBox"></div>
-    <div class="legend">
-      <span>😊 <span id="legPos">إيجابي</span></span>
-      <span>😔 <span id="legNeg">سلبي</span></span>
-    </div>
-    <div class="hint" id="tapHint">اضغط على نقطة لعرض قيمتها</div>
-  </section>
-
-  <section class="card">
-    <button class="danger" id="resetBtn" type="button">♻️</button>
-  </section>
-
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
