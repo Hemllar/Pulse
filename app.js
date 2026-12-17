@@ -3,52 +3,48 @@
 
   const STORAGE_KEY = 'personalMoodLog';
   const LANG_KEY = 'pulseLang';
+  const THEME_KEY = 'pulseTheme';
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const LANG_ORDER = ['ar', 'en', 'ru'];
 
   const T = {
     ar: {
-      title: 'Pulse', dir: 'rtl',
-      today: 'تقييم اليوم',
-      pos: 'إيجابي', neg: 'سلبي',
-      save: 'حفظ اليوم',
-      saved: 'تم حفظ تقييم اليوم ✓',
-      storageFull: 'مساحة التخزين ممتلئة، لم يتم الحفظ.',
-      stats: 'الإحصائيات',
-      week: 'آخر 7 أيام', month: 'آخر 30 يوماً', year: 'آخر 365 يوماً',
-      sumPos: 'مجموع الإيجابي', sumNeg: 'مجموع السلبي', balance: 'الرصيد',
-      noData: 'لا توجد بيانات بعد',
-      reset: 'إعادة تعيين التطبيق',
-      resetC1: 'سيتم حذف كل البيانات المحفوظة. هل تريد المتابعة؟',
-      resetC2: 'تأكيد أخير: لا يمكن التراجع عن الحذف. متأكد؟',
-      resetDone: 'تمت إعادة التعيين.',
-      langBtn: 'English'
+      title: 'Pulse', dir: 'rtl', btn: 'English',
+      today: 'تقييم اليوم', pos: 'إيجابي', neg: 'سلبي', save: 'حفظ اليوم',
+      saved: 'تم حفظ تقييم اليوم ✓', storageFull: 'مساحة التخزين ممتلئة، لم يتم الحفظ.',
+      stats: 'الإحصائيات', week: 'آخر 7 أيام', month: 'آخر 30 يوماً', year: 'آخر 365 يوماً',
+      sumPos: 'مجموع الإيجابي', sumNeg: 'مجموع السلبي', balance: 'الرصيد', noData: 'لا توجد بيانات بعد',
+      reset: 'إعادة تعيين التطبيق', resetC1: 'سيتم حذف كل البيانات المحفوظة. هل تريد المتابعة؟',
+      resetC2: 'تأكيد أخير: لا يمكن التراجع عن الحذف. متأكد؟', resetDone: 'تمت إعادة التعيين.'
     },
     en: {
-      title: 'Pulse', dir: 'ltr',
-      today: "Today's check-in",
-      pos: 'Positive', neg: 'Negative',
-      save: 'Save today',
-      saved: "Today's entry saved ✓",
-      storageFull: 'Storage is full, nothing was saved.',
-      stats: 'Statistics',
-      week: 'Last 7 days', month: 'Last 30 days', year: 'Last 365 days',
-      sumPos: 'Positive total', sumNeg: 'Negative total', balance: 'Balance',
-      noData: 'No data yet',
-      reset: 'Reset app',
-      resetC1: 'All saved data will be deleted. Do you want to continue?',
-      resetC2: 'Final confirmation: this cannot be undone. Are you sure?',
-      resetDone: 'App has been reset.',
-      langBtn: 'عربي'
+      title: 'Pulse', dir: 'ltr', btn: 'Русский',
+      today: "Today's check-in", pos: 'Positive', neg: 'Negative', save: 'Save today',
+      saved: "Today's entry saved ✓", storageFull: 'Storage is full, nothing was saved.',
+      stats: 'Statistics', week: 'Last 7 days', month: 'Last 30 days', year: 'Last 365 days',
+      sumPos: 'Positive total', sumNeg: 'Negative total', balance: 'Balance', noData: 'No data yet',
+      reset: 'Reset app', resetC1: 'All saved data will be deleted. Do you want to continue?',
+      resetC2: 'Final confirmation: this cannot be undone. Are you sure?', resetDone: 'App has been reset.'
+    },
+    ru: {
+      title: 'Pulse', dir: 'ltr', btn: 'عربي',
+      today: 'Оценка за сегодня', pos: 'Позитив', neg: 'Негатив', save: 'Сохранить день',
+      saved: 'Запись за сегодня сохранена ✓', storageFull: 'Память заполнена, ничего не сохранено.',
+      stats: 'Статистика', week: 'Последние 7 дней', month: 'Последние 30 дней', year: 'Последние 365 дней',
+      sumPos: 'Сумма позитива', sumNeg: 'Сумма негатива', balance: 'Баланс', noData: 'Данных пока нет',
+      reset: 'Сбросить приложение', resetC1: 'Все сохранённые данные будут удалены. Продолжить?',
+      resetC2: 'Последнее подтверждение: это нельзя отменить. Вы уверены?', resetDone: 'Приложение сброшено.'
     }
   };
 
-  let lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar';
+  let lang = LANG_ORDER.includes(localStorage.getItem(LANG_KEY)) ? localStorage.getItem(LANG_KEY) : 'ar';
   let data = loadData();
 
   const $ = (id) => document.getElementById(id);
   const el = {
-    appTitle: $('appTitle'), langBtn: $('langBtn'), todayTitle: $('todayTitle'),
-    posLabel: $('posLabel'), negLabel: $('negLabel'),
+    html: document.documentElement,
+    appTitle: $('appTitle'), langBtn: $('langBtn'), themeBtn: $('themeBtn'),
+    todayTitle: $('todayTitle'), posLabel: $('posLabel'), negLabel: $('negLabel'),
     pos: $('pos'), neg: $('neg'), posVal: $('posVal'), negVal: $('negVal'),
     saveBtn: $('saveBtn'), msg: $('msg'), statsTitle: $('statsTitle'),
     statsContainer: $('statsContainer'), resetBtn: $('resetBtn')
@@ -107,7 +103,7 @@
 
   function showMsg(text, isError) {
     el.msg.textContent = text;
-    el.msg.style.color = isError ? getComputedStyle(document.documentElement).getPropertyValue('--neg') : '';
+    el.msg.style.color = isError ? 'var(--neg)' : '';
     if (!isError) setTimeout(() => { if (el.msg.textContent === text) el.msg.textContent = ''; }, 2000);
   }
 
@@ -118,7 +114,6 @@
     for (const [label, days] of periods) {
       const { sp, sn, count } = sumRange(days);
       const card = document.createElement('div');
-      card.className = 'stat-group';
 
       const head = document.createElement('div');
       head.className = 'stat';
@@ -157,11 +152,11 @@
 
   function applyLanguage() {
     const t = T[lang];
-    document.documentElement.lang = lang;
-    document.documentElement.dir = t.dir;
+    el.html.lang = lang;
+    el.html.dir = t.dir;
     document.title = t.title;
     el.appTitle.textContent = t.title;
-    el.langBtn.textContent = t.langBtn;
+    el.langBtn.textContent = t.btn;
     el.todayTitle.textContent = t.today;
     el.posLabel.textContent = t.pos;
     el.negLabel.textContent = t.neg;
@@ -169,6 +164,19 @@
     el.statsTitle.textContent = t.stats;
     el.resetBtn.textContent = t.reset;
     renderStats();
+  }
+
+  function applyTheme(theme) {
+    el.html.setAttribute('data-theme', theme);
+    el.themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) return tg.colorScheme;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   function syncSliderLabels() {
@@ -198,9 +206,15 @@
   });
 
   el.langBtn.addEventListener('click', () => {
-    lang = lang === 'ar' ? 'en' : 'ar';
+    lang = LANG_ORDER[(LANG_ORDER.indexOf(lang) + 1) % LANG_ORDER.length];
     localStorage.setItem(LANG_KEY, lang);
     applyLanguage();
+  });
+
+  el.themeBtn.addEventListener('click', () => {
+    const next = el.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
   });
 
   el.resetBtn.addEventListener('click', () => {
@@ -218,6 +232,7 @@
     try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) {}
   }
 
+  applyTheme(initTheme());
   applyLanguage();
   loadToday();
 })();
