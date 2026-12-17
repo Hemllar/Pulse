@@ -4,71 +4,167 @@
   const STORAGE_KEY = 'personalMoodLog';
   const LANG_KEY = 'pulseLang';
   const THEME_KEY = 'pulseTheme';
-  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const LANG_ORDER = ['ar', 'en', 'ru'];
+  const LOCALES = { ar: 'ar', en: 'en-US', ru: 'ru-RU' };
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const PERIODS = [
+    { key: 'week', days: 7 },
+    { key: 'month', days: 30 },
+    { key: 'year', days: 365 }
+  ];
 
   const T = {
     ar: {
-      title: 'Pulse', dir: 'rtl', btn: 'English',
-      today: 'تقييم اليوم', pos: 'إيجابي', neg: 'سلبي', save: 'حفظ اليوم',
-      saved: 'تم حفظ تقييم اليوم ✓', storageFull: 'مساحة التخزين ممتلئة، لم يتم الحفظ.',
-      stats: 'الإحصائيات', week: 'آخر 7 أيام', month: 'آخر 30 يوماً', year: 'آخر 365 يوماً',
-      sumPos: 'مجموع الإيجابي', sumNeg: 'مجموع السلبي', balance: 'الرصيد', noData: 'لا توجد بيانات بعد',
-      reset: 'إعادة تعيين التطبيق', resetC1: 'سيتم حذف كل البيانات المحفوظة. هل تريد المتابعة؟',
-      resetC2: 'تأكيد أخير: لا يمكن التراجع عن الحذف. متأكد؟', resetDone: 'تمت إعادة التعيين.'
+      appName: 'Pulse',
+      langButton: 'English',
+      today: 'تسجيل اليوم',
+      date: 'التاريخ',
+      positive: 'إيجابي',
+      negative: 'سلبي',
+      save: 'حفظ',
+      saved: 'تم الحفظ',
+      storageFull: 'مساحة التخزين ممتلئة، لم يتم الحفظ.',
+      stats: 'الإحصائيات (مجموع الأيام)',
+      period: 'الفترة',
+      sumPos: 'إيجابي',
+      sumNeg: 'سلبي',
+      balance: 'الرصيد',
+      week: 'آخر 7 أيام',
+      month: 'آخر 30 يوماً',
+      year: 'آخر 365 يوماً',
+      reset: 'إعادة تعيين التطبيق',
+      resetYes: 'نعم، احذف كل شيء',
+      cancel: 'إلغاء'
     },
     en: {
-      title: 'Pulse', dir: 'ltr', btn: 'Русский',
-      today: "Today's check-in", pos: 'Positive', neg: 'Negative', save: 'Save today',
-      saved: "Today's entry saved ✓", storageFull: 'Storage is full, nothing was saved.',
-      stats: 'Statistics', week: 'Last 7 days', month: 'Last 30 days', year: 'Last 365 days',
-      sumPos: 'Positive total', sumNeg: 'Negative total', balance: 'Balance', noData: 'No data yet',
-      reset: 'Reset app', resetC1: 'All saved data will be deleted. Do you want to continue?',
-      resetC2: 'Final confirmation: this cannot be undone. Are you sure?', resetDone: 'App has been reset.'
+      appName: 'Pulse',
+      langButton: 'Русский',
+      today: "Today's log",
+      date: 'Date',
+      positive: 'Positive',
+      negative: 'Negative',
+      save: 'Save',
+      saved: 'Saved',
+      storageFull: 'Storage is full. Entry not saved.',
+      stats: 'Statistics (sum of days)',
+      period: 'Period',
+      sumPos: 'Positive',
+      sumNeg: 'Negative',
+      balance: 'Balance',
+      week: 'Last 7 days',
+      month: 'Last 30 days',
+      year: 'Last 365 days',
+      reset: 'Reset app',
+      resetYes: 'Yes, delete everything',
+      cancel: 'Cancel'
     },
     ru: {
-      title: 'Pulse', dir: 'ltr', btn: 'عربي',
-      today: 'Оценка за сегодня', pos: 'Позитив', neg: 'Негатив', save: 'Сохранить день',
-      saved: 'Запись за сегодня сохранена ✓', storageFull: 'Память заполнена, ничего не сохранено.',
-      stats: 'Статистика', week: 'Последние 7 дней', month: 'Последние 30 дней', year: 'Последние 365 дней',
-      sumPos: 'Сумма позитива', sumNeg: 'Сумма негатива', balance: 'Баланс', noData: 'Данных пока нет',
-      reset: 'Сбросить приложение', resetC1: 'Все сохранённые данные будут удалены. Продолжить?',
-      resetC2: 'Последнее подтверждение: это нельзя отменить. Вы уверены?', resetDone: 'Приложение сброшено.'
+      appName: 'Pulse',
+      langButton: 'العربية',
+      today: 'Запись за сегодня',
+      date: 'Дата',
+      positive: 'Позитив',
+      negative: 'Негатив',
+      save: 'Сохранить',
+      saved: 'Сохранено',
+      storageFull: 'Память заполнена. Запись не сохранена.',
+      stats: 'Статистика (сумма дней)',
+      period: 'Период',
+      sumPos: 'Позитив',
+      sumNeg: 'Негатив',
+      balance: 'Баланс',
+      week: 'Последние 7 дней',
+      month: 'Последние 30 дней',
+      year: 'Последние 365 дней',
+      reset: 'Сбросить приложение',
+      resetYes: 'Да, удалить всё',
+      cancel: 'Отмена'
     }
   };
 
-  let lang = LANG_ORDER.includes(localStorage.getItem(LANG_KEY)) ? localStorage.getItem(LANG_KEY) : 'ar';
-  let data = loadData();
+  let lang = 'en';
+  let data = {};
 
   const $ = (id) => document.getElementById(id);
   const el = {
-    html: document.documentElement,
-    appTitle: $('appTitle'), langBtn: $('langBtn'), themeBtn: $('themeBtn'),
-    todayTitle: $('todayTitle'), posLabel: $('posLabel'), negLabel: $('negLabel'),
-    pos: $('pos'), neg: $('neg'), posVal: $('posVal'), negVal: $('negVal'),
-    saveBtn: $('saveBtn'), msg: $('msg'), statsTitle: $('statsTitle'),
-    statsContainer: $('statsContainer'), resetBtn: $('resetBtn')
+    title: $('appTitle'),
+    langBtn: $('langBtn'),
+    themeBtn: $('themeBtn'),
+    todayLabel: $('todayLabel'),
+    todayDate: $('todayDate'),
+    posLabel: $('posLabel'),
+    negLabel: $('negLabel'),
+    pos: $('pos'),
+    neg: $('neg'),
+    posVal: $('posVal'),
+    negVal: $('negVal'),
+    saveBtn: $('saveBtn'),
+    msg: $('msg'),
+    statsTitle: $('statsTitle'),
+    thPeriod: $('thPeriod'),
+    thPos: $('thPos'),
+    thNeg: $('thNeg'),
+    thBal: $('thBal'),
+    statsBody: $('statsBody'),
+    resetBtn: $('resetBtn'),
+    confirmBox: $('confirmBox'),
+    resetYes: $('resetYes'),
+    resetNo: $('resetNo')
   };
 
+  // ---------- Date helpers (local time) ----------
+  function dateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function todayKey() {
+    return dateKey(new Date());
+  }
+
+  function keyDaysAgo(n) {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return dateKey(d);
+  }
+
+  // ---------- Storage ----------
   function isValidScore(v) {
     return Number.isInteger(v) && v >= 1 && v <= 10;
   }
 
   function loadData() {
-    let raw;
+    let raw = null;
     try {
-      raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      raw = localStorage.getItem(STORAGE_KEY);
     } catch (e) {
       return {};
     }
-    const clean = {};
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return clean;
-    for (const key of Object.keys(raw)) {
-      const entry = raw[key];
-      if (DATE_RE.test(key) && entry && isValidScore(entry.p) && isValidScore(entry.n)) {
-        clean[key] = { p: entry.p, n: entry.n };
-      }
+    if (!raw) return {};
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      return {};
     }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+
+    const clean = {};
+    Object.keys(parsed).forEach((k) => {
+      const entry = parsed[k];
+      if (
+        DATE_RE.test(k) &&
+        entry &&
+        typeof entry === 'object' &&
+        isValidScore(entry.pos) &&
+        isValidScore(entry.neg)
+      ) {
+        clean[k] = { pos: entry.pos, neg: entry.neg };
+      }
+    });
     return clean;
   }
 
@@ -77,162 +173,206 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       return true;
     } catch (e) {
-      showMsg(T[lang].storageFull, true);
       return false;
     }
   }
 
-  function dateKey(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+  // ---------- Language ----------
+  function getSavedLang() {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (LANG_ORDER.includes(saved)) return saved;
+    } catch (e) { /* ignore */ }
+    return 'en';
   }
 
-  function sumRange(days) {
-    let sp = 0, sn = 0, count = 0;
-    const now = new Date();
-    for (let i = 0; i < days; i++) {
-      const d = new Date(now);
-      d.setDate(now.getDate() - i);
-      const entry = data[dateKey(d)];
-      if (entry) { sp += entry.p; sn += entry.n; count++; }
-    }
-    return { sp, sn, count };
-  }
-
-  function showMsg(text, isError) {
-    el.msg.textContent = text;
-    el.msg.style.color = isError ? 'var(--neg)' : '';
-    if (!isError) setTimeout(() => { if (el.msg.textContent === text) el.msg.textContent = ''; }, 2000);
-  }
-
-  function renderStats() {
-    const t = T[lang];
-    el.statsContainer.textContent = '';
-    const periods = [[t.week, 7], [t.month, 30], [t.year, 365]];
-    for (const [label, days] of periods) {
-      const { sp, sn, count } = sumRange(days);
-      const card = document.createElement('div');
-
-      const head = document.createElement('div');
-      head.className = 'stat';
-      const h = document.createElement('strong');
-      h.textContent = label;
-      head.appendChild(h);
-      card.appendChild(head);
-
-      if (count === 0) {
-        const p = document.createElement('p');
-        p.className = 'muted';
-        p.textContent = t.noData;
-        card.appendChild(p);
-      } else {
-        const rows = [
-          [t.sumPos, String(sp)],
-          [t.sumNeg, String(sn)],
-          [t.balance, (sp - sn > 0 ? '+' : '') + String(sp - sn)]
-        ];
-        for (const [name, value] of rows) {
-          const r = document.createElement('div');
-          r.className = 'stat';
-          const a = document.createElement('span');
-          a.textContent = name;
-          const b = document.createElement('span');
-          b.textContent = value;
-          if (name === t.balance) b.className = 'balance';
-          r.appendChild(a);
-          r.appendChild(b);
-          card.appendChild(r);
-        }
-      }
-      el.statsContainer.appendChild(card);
-    }
-  }
-
-  function applyLanguage() {
-    const t = T[lang];
-    el.html.lang = lang;
-    el.html.dir = t.dir;
-    document.title = t.title;
-    el.appTitle.textContent = t.title;
-    el.langBtn.textContent = t.btn;
-    el.todayTitle.textContent = t.today;
-    el.posLabel.textContent = t.pos;
-    el.negLabel.textContent = t.neg;
-    el.saveBtn.textContent = t.save;
-    el.statsTitle.textContent = t.stats;
-    el.resetBtn.textContent = t.reset;
+  function setLang(newLang) {
+    lang = newLang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
+    applyLang();
     renderStats();
   }
 
+  function nextLang() {
+    const i = LANG_ORDER.indexOf(lang);
+    return LANG_ORDER[(i + 1) % LANG_ORDER.length];
+  }
+
+  function applyLang() {
+    const t = T[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+    el.title.textContent = t.appName;
+    el.langBtn.textContent = T[nextLang()].langButton;
+    el.todayLabel.textContent = t.today;
+    el.todayDate.textContent = `${t.date}: ${todayKey()}`;
+    el.posLabel.textContent = t.positive;
+    el.negLabel.textContent = t.negative;
+    el.saveBtn.textContent = t.save;
+    el.statsTitle.textContent = t.stats;
+    el.thPeriod.textContent = t.period;
+    el.thPos.textContent = t.sumPos;
+    el.thNeg.textContent = t.sumNeg;
+    el.thBal.textContent = t.balance;
+    el.resetBtn.textContent = t.reset;
+    el.resetYes.textContent = t.resetYes;
+    el.resetNo.textContent = t.cancel;
+  }
+
+  // ---------- Theme ----------
+  function resolveTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
+    if (saved === 'dark' || saved === 'light') return saved;
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) {
+      return tg.colorScheme;
+    }
+
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  }
+
   function applyTheme(theme) {
-    el.html.setAttribute('data-theme', theme);
+    document.documentElement.dataset.theme = theme;
     el.themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
   }
 
-  function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) return tg.colorScheme;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  function toggleTheme() {
+    const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+    applyTheme(next);
   }
 
-  function syncSliderLabels() {
+  // ---------- Entry form ----------
+  function loadTodayIntoForm() {
+    const entry = data[todayKey()];
+    el.pos.value = entry ? entry.pos : 5;
+    el.neg.value = entry ? entry.neg : 5;
+    syncValueLabels();
+  }
+
+  function syncValueLabels() {
     el.posVal.textContent = el.pos.value;
     el.negVal.textContent = el.neg.value;
   }
 
-  function loadToday() {
-    const entry = data[dateKey(new Date())];
-    el.pos.value = entry ? entry.p : 5;
-    el.neg.value = entry ? entry.n : 5;
-    syncSliderLabels();
+  function showMsg(text, isError) {
+    el.msg.textContent = text;
+    el.msg.style.color = isError ? 'var(--neg)' : 'var(--muted)';
   }
 
-  el.pos.addEventListener('input', syncSliderLabels);
-  el.neg.addEventListener('input', syncSliderLabels);
+  function onSave() {
+    const pos = Number(el.pos.value);
+    const neg = Number(el.neg.value);
+    if (!isValidScore(pos) || !isValidScore(neg)) return;
 
-  el.saveBtn.addEventListener('click', () => {
-    const p = parseInt(el.pos.value, 10);
-    const n = parseInt(el.neg.value, 10);
-    if (!isValidScore(p) || !isValidScore(n)) return;
-    data[dateKey(new Date())] = { p, n };
+    data[todayKey()] = { pos, neg };
     if (saveData()) {
       showMsg(T[lang].saved, false);
       renderStats();
+    } else {
+      delete data[todayKey()];
+      showMsg(T[lang].storageFull, true);
     }
-  });
-
-  el.langBtn.addEventListener('click', () => {
-    lang = LANG_ORDER[(LANG_ORDER.indexOf(lang) + 1) % LANG_ORDER.length];
-    localStorage.setItem(LANG_KEY, lang);
-    applyLanguage();
-  });
-
-  el.themeBtn.addEventListener('click', () => {
-    const next = el.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    localStorage.setItem(THEME_KEY, next);
-    applyTheme(next);
-  });
-
-  el.resetBtn.addEventListener('click', () => {
-    const t = T[lang];
-    if (!window.confirm(t.resetC1)) return;
-    if (!window.confirm(t.resetC2)) return;
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-    data = {};
-    loadToday();
-    renderStats();
-    showMsg(t.resetDone, false);
-  });
-
-  if (window.Telegram && window.Telegram.WebApp) {
-    try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) {}
   }
 
-  applyTheme(initTheme());
-  applyLanguage();
-  loadToday();
+  // ---------- Statistics (rolling windows) ----------
+  function computePeriod(days) {
+    let pos = 0;
+    let neg = 0;
+    for (let i = 0; i < days; i++) {
+      const entry = data[keyDaysAgo(i)];
+      if (entry) {
+        pos += entry.pos;
+        neg += entry.neg;
+      }
+    }
+    return { pos, neg, balance: pos - neg };
+  }
+
+  function renderStats() {
+    const t = T[lang];
+    const locale = LOCALES[lang];
+    el.statsBody.textContent = '';
+
+    PERIODS.forEach((p) => {
+      const s = computePeriod(p.days);
+      const tr = document.createElement('tr');
+
+      const tdName = document.createElement('td');
+      tdName.textContent = t[p.key];
+
+      const tdPos = document.createElement('td');
+      tdPos.textContent = s.pos.toLocaleString(locale);
+
+      const tdNeg = document.createElement('td');
+      tdNeg.textContent = s.neg.toLocaleString(locale);
+
+      const tdBal = document.createElement('td');
+      const sign = s.balance > 0 ? '+' : '';
+      tdBal.textContent = sign + s.balance.toLocaleString(locale);
+      if (s.balance > 0) tdBal.className = 'bal-pos';
+      else if (s.balance < 0) tdBal.className = 'bal-neg';
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdPos);
+      tr.appendChild(tdNeg);
+      tr.appendChild(tdBal);
+      el.statsBody.appendChild(tr);
+    });
+  }
+
+  // ---------- Reset ----------
+  function showResetConfirm(show) {
+    el.confirmBox.classList.toggle('hidden', !show);
+    el.resetBtn.classList.toggle('hidden', show);
+  }
+
+  function onResetConfirmed() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LANG_KEY);
+      localStorage.removeItem(THEME_KEY);
+    } catch (e) { /* ignore */ }
+    data = {};
+    lang = 'en';
+    showResetConfirm(false);
+    applyLang();
+    applyTheme(resolveTheme());
+    loadTodayIntoForm();
+    renderStats();
+    showMsg('', false);
+  }
+
+  // ---------- Init ----------
+  function init() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) { /* ignore */ }
+    }
+
+    lang = getSavedLang();
+    data = loadData();
+
+    applyTheme(resolveTheme());
+    applyLang();
+    loadTodayIntoForm();
+    renderStats();
+
+    el.pos.addEventListener('input', syncValueLabels);
+    el.neg.addEventListener('input', syncValueLabels);
+    el.saveBtn.addEventListener('click', onSave);
+    el.langBtn.addEventListener('click', () => setLang(nextLang()));
+    el.themeBtn.addEventListener('click', toggleTheme);
+    el.resetBtn.addEventListener('click', () => showResetConfirm(true));
+    el.resetNo.addEventListener('click', () => showResetConfirm(false));
+    el.resetYes.addEventListener('click', onResetConfirmed);
+  }
+
+  init();
 })();
