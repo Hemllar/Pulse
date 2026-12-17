@@ -44,7 +44,7 @@
     th, td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--border); }
     th:first-child, td:first-child { text-align: start; }
     .chart-controls { display: flex; gap: 6px; margin-bottom: 8px; }
-    #chartBox { width: 100%; }
+    #chartBox { width: 100%; padding: 0 14px; box-sizing: border-box; }
     #chartBox svg { width: 100%; height: auto; overflow: visible; display: block; }
     .axis { fill: var(--muted); font-size: 11px; }
     .grid { stroke: var(--border); stroke-width: 1; }
@@ -53,7 +53,7 @@
     .dot { cursor: pointer; }
     .dot-pos { fill: var(--pos); }
     .dot-neg { fill: var(--neg); }
-    .point-label { font-size: 12px; font-weight: 700; text-anchor: middle; }
+    .point-label { font-size: 12px; font-weight: 700; }
     .label-pos { fill: var(--pos); }
     .label-neg { fill: var(--neg); }
     .legend { display: flex; gap: 12px; font-size: 0.8rem; color: var(--muted); margin-top: 6px; justify-content: center; }
@@ -76,11 +76,11 @@
 
     <div class="row">
       <div class="label"><span id="posLabel">😊 إيجابي</span><span class="val pos-val" id="posVal">5</span></div>
-      <input type="range" id="posSlider" min="1" max="10" value="5">
+      <input type="range" id="posSlider" min="0" max="10" value="5">
     </div>
     <div class="row">
       <div class="label"><span id="negLabel">😔 سلبي</span><span class="val neg-val" id="negVal">5</span></div>
-      <input type="range" id="negSlider" min="1" max="10" value="5">
+      <input type="range" id="negSlider" min="0" max="10" value="5">
     </div>
 
     <button class="primary" id="saveBtn" type="button">💾</button>
