@@ -311,9 +311,39 @@
       if (d) svg.appendChild(svgEl('path', { d: d.trim() }, s.line));
     });
 
-    // Points with tap-to-show labels
-    const labelLayer = svgEl('g', {});
-    svg.appendChild(labelLayer);
+    // Points with tap-to-show bubble (date + value)
+    const bubbleLayer = svgEl('g', {});
+    svg.appendChild(bubbleLayer);
+
+    const clearBubble = () => { bubbleLayer.textContent = ''; };
+
+    const showBubble = (day, cx, cy, value, colorClass) => {
+      clearBubble();
+      const text = `${shortDate(day)} · ${value}`;
+      const bubbleW = text.length * 7 + 16;
+      const bubbleH = 22;
+
+      // Keep the bubble inside the chart horizontally
+      let bx = cx - bubbleW / 2;
+      bx = Math.max(2, Math.min(bx, W - bubbleW - 2));
+
+      // Place above the point, or below it if there is no room
+      let by = cy - bubbleH - 10;
+      if (by < 2) by = cy + 10;
+
+      const group = svgEl('g', {}, 'bubble');
+      group.appendChild(svgEl('rect', {
+        x: bx, y: by, width: bubbleW, height: bubbleH, rx: 8, ry: 8
+      }, `bubble-bg ${colorClass}`));
+
+      const label = svgEl('text', {
+        x: bx + bubbleW / 2, y: by + bubbleH / 2 + 4, 'text-anchor': 'middle'
+      }, 'bubble-text');
+      label.textContent = text;
+      group.appendChild(label);
+
+      bubbleLayer.appendChild(group);
+    };
 
     series.forEach((s) => {
       days.forEach((day, i) => {
@@ -321,33 +351,25 @@
         const value = data[day][s.key];
         const cx = xAt(i), cy = yAt(value);
         const dot = svgEl('circle', { cx, cy, r: 5, tabindex: 0 }, `dot ${s.dot}`);
+
         const title = svgEl('title', {});
         title.textContent = `${shortDate(day)} · ${t(s.key === 'p' ? 'legPos' : 'legNeg')}: ${value}`;
         dot.appendChild(title);
 
-        const showLabel = () => {
-          labelLayer.textContent = '';
-          const text = svgEl('text', { x: cx, y: cy - 10 }, `point-label ${s.label}`);
-          text.textContent = String(value);
-          labelLayer.appendChild(text);
+        const open = (e) => {
+          e.stopPropagation();
+          showBubble(day, cx, cy, value, s.label);
         };
-        dot.addEventListener('click', showLabel);
+        dot.addEventListener('click', open);
         dot.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showLabel(); }
+          if (e.key === 'Enter' || e.key === ' ') open(e);
         });
         svg.appendChild(dot);
       });
     });
 
-    box.appendChild(svg);
-  }
-
-  function setChartRange(days) {
-    chartRange = days;
-    $('range7').classList.toggle('active', days === 7);
-    $('range30').classList.toggle('active', days === 30);
-    renderChart();
-  }
+    // Tapping anywhere else on the chart closes the bubble
+    svg.addEventListener('click', clearBubble);
 
   // ---------- Reset ----------
   function onReset() {
