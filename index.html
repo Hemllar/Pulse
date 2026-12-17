@@ -1,81 +1,174 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Pulse</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg:#f4f6fb; --card:#ffffff; --text:#1d2433; --muted:#6b7385; --border:#eef0f6;
-      --pos:#2e9e6a; --neg:#d64f5a; --accent:#4a6cf7; --chip:#e7ebf5;
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1d1f23;
+      --muted: #6b7280;
+      --border: #e2e4e9;
+      --accent: #3b82f6;
+      --pos: #16a34a;
+      --neg: #dc2626;
+      --danger: #b91c1c;
     }
-    [data-theme="dark"] {
-      --bg:#14171f; --card:#1e2330; --text:#e8ebf3; --muted:#9aa3b8; --border:#2c3343;
-      --pos:#45c48a; --neg:#ff7a84; --accent:#6d8bff; --chip:#2a3142;
+    html[data-theme="dark"] {
+      --bg: #15171c;
+      --card: #20232b;
+      --text: #f1f2f4;
+      --muted: #9aa1ad;
+      --border: #333844;
+      --accent: #60a5fa;
+      --pos: #4ade80;
+      --neg: #f87171;
+      --danger: #f87171;
     }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--text); padding:16px; transition:background .2s, color .2s; }
-    .wrap { max-width:480px; margin:0 auto; }
-    header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
-    .header-actions { display:flex; gap:8px; align-items:center; }
-    h1 { font-size:26px; margin:0; letter-spacing:.5px; }
-    h2 { font-size:17px; margin:0 0 12px; }
-    .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
-    .row { margin-bottom:16px; }
-    .row-head { display:flex; justify-content:space-between; font-weight:600; margin-bottom:6px; }
-    .pos-title { color:var(--pos); }
-    .neg-title { color:var(--neg); }
-    input[type=range] { width:100%; accent-color:var(--accent); }
-    button { font:inherit; border:none; border-radius:10px; padding:10px 14px; cursor:pointer; }
-    .chip-btn { background:var(--chip); color:var(--text); }
-    .save-btn { background:var(--accent); color:#fff; width:100%; font-weight:600; padding:12px; }
-    .reset-btn { background:transparent; color:var(--neg); border:1px solid var(--neg); width:100%; margin-top:6px; }
-    .msg { min-height:20px; text-align:center; color:var(--pos); font-size:14px; margin:8px 0 0; }
-    .stat { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); }
-    .stat:last-child { border-bottom:none; }
-    .balance { font-weight:700; }
-    .muted { color:var(--muted); font-size:13px; margin:4px 0 8px; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+    .container { max-width: 480px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 22px; margin: 0; }
+    h2 { font-size: 17px; margin: 0 0 10px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-inline-start: 6px;
+    }
+    .muted { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .pos-title { color: var(--pos); font-weight: 600; }
+    .neg-title { color: var(--neg); font-weight: 600; }
+    .value { font-weight: 700; font-size: 18px; }
+    /* Sliders always run 1 (left) to 10 (right) */
+    input[type="range"] {
+      direction: ltr;
+      width: 100%;
+      margin: 6px 0 0;
+      accent-color: var(--accent);
+    }
+    button.primary {
+      width: 100%;
+      padding: 12px;
+      margin-top: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #msg { min-height: 20px; text-align: center; font-size: 14px; margin-top: 8px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: center; }
+    th:first-child, td:first-child { text-align: start; }
+    .bal-pos { color: var(--pos); font-weight: 600; }
+    .bal-neg { color: var(--neg); font-weight: 600; }
+    .danger-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .confirm-box { display: flex; gap: 8px; margin-top: 8px; }
+    .confirm-box button { flex: 1; padding: 10px; border-radius: 10px; font-size: 14px; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    .confirm-box .yes { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="container">
     <header>
-      <button id="langBtn" class="chip-btn" type="button"></button>
-      <h1 id="appTitle">Pulse</h1>
-      <div class="header-actions">
-        <button id="themeBtn" class="chip-btn" type="button" aria-label="theme">🌙</button>
+      <h1 id="appTitle"></h1>
+      <div>
+        <button class="icon-btn" id="langBtn" type="button"></button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="theme">🌙</button>
       </div>
     </header>
 
-    <section class="card">
-      <h2 id="todayTitle"></h2>
-      <div class="row">
-        <div class="row-head">
-          <span id="posLabel" class="pos-title"></span>
-          <span id="posVal">5</span>
-        </div>
-        <input type="range" id="pos" min="1" max="10" step="1" value="5">
-      </div>
-      <div class="row">
-        <div class="row-head">
-          <span id="negLabel" class="neg-title"></span>
-          <span id="negVal">5</span>
-        </div>
-        <input type="range" id="neg" min="1" max="10" step="1" value="5">
-      </div>
-      <button id="saveBtn" class="save-btn" type="button"></button>
-      <p id="msg" class="msg" role="status"></p>
-    </section>
+    <div class="card">
+      <h2 id="todayLabel"></h2>
+      <p class="muted" id="todayDate"></p>
 
-    <section class="card">
+      <div class="row-head">
+        <span id="posLabel" class="pos-title"></span>
+        <span id="posVal" class="value">5</span>
+      </div>
+      <input type="range" id="pos" min="1" max="10" step="1" value="5">
+
+      <div class="row-head">
+        <span id="negLabel" class="neg-title"></span>
+        <span id="negVal" class="value">5</span>
+      </div>
+      <input type="range" id="neg" min="1" max="10" step="1" value="5">
+
+      <button class="primary" id="saveBtn" type="button"></button>
+      <div id="msg"></div>
+    </div>
+
+    <div class="card">
       <h2 id="statsTitle"></h2>
-      <div id="statsContainer"></div>
-    </section>
+      <table>
+        <thead>
+          <tr>
+            <th id="thPeriod"></th>
+            <th id="thPos"></th>
+            <th id="thNeg"></th>
+            <th id="thBal"></th>
+          </tr>
+        </thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+    </div>
 
-    <button id="resetBtn" class="reset-btn" type="button"></button>
+    <div class="card">
+      <button class="danger-btn" id="resetBtn" type="button"></button>
+      <div class="confirm-box hidden" id="confirmBox">
+        <button class="yes" id="resetYes" type="button"></button>
+        <button id="resetNo" type="button"></button>
+      </div>
+    </div>
   </div>
+
   <script src="app.js"></script>
 </body>
 </html>
