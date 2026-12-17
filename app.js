@@ -76,7 +76,7 @@
 
   // ---------- Storage ----------
   function isValidScore(v) {
-    return Number.isInteger(v) && v >= 1 && v <= 10;
+    return Number.isInteger(v) && v >= 0 && v <= 10;
   }
 
   function loadData() {
@@ -268,12 +268,12 @@
     for (let i = N - 1; i >= 0; i--) days.push(addDays(end, -i));
 
     const xAt = (i) => padL + (N === 1 ? 0 : i * (W - padL - padR) / (N - 1));
-    const yAt = (v) => padT + ((10 - v) / 9) * (H - padT - padB);
+    const yAt = (v) => padT + ((10 - v) / 10) * (H - padT - padB);
 
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
 
-    // Grid and axis labels
-    [1, 5, 10].forEach((v) => {
+    // Grid and axis labels (scale 0 to 10)
+    [0, 5, 10].forEach((v) => {
       svg.appendChild(svgEl('line', { x1: padL, x2: W - padR, y1: yAt(v), y2: yAt(v) }, 'grid'));
       const label = svgEl('text', { x: 4, y: yAt(v) + 4 }, 'axis');
       label.textContent = String(v);
@@ -311,7 +311,7 @@
       if (d) svg.appendChild(svgEl('path', { d: d.trim() }, s.line));
     });
 
-    // Points with tap-to-show labels
+    // Points with tap-to-show bubbles (date and value)
     const labelLayer = svgEl('g', {});
     svg.appendChild(labelLayer);
 
@@ -327,7 +327,8 @@
 
         const showLabel = () => {
           labelLayer.textContent = '';
-          const text = svgEl('text', { x: cx, y: cy - 10, 'text-anchor': 'middle' }, `point-label ${s.label}`);
+          const anchor = cx > W - 60 ? 'end' : (cx < 60 ? 'start' : 'middle');
+          const text = svgEl('text', { x: cx, y: cy - 10, 'text-anchor': anchor }, `point-label ${s.label}`);
           text.textContent = `${shortDate(day)} · ${value}`;
           labelLayer.appendChild(text);
         };
