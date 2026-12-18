@@ -15,7 +15,8 @@
   const I18N = {
     ar: {
       dir: 'rtl', title: 'Fox 🦊 Pulse', entryTitle: 'الإدخال اليومي', date: 'التاريخ',
-      pos: 'إيجابي', neg: 'سلبي', note: 'ملاحظة', save: 'حفظ', clear: 'مسح',
+      pos: 'إيجابي', neg: 'سلبي', posLabel: '😊 إيجابي', negLabel: '😔 سلبي',
+      note: 'ملاحظة', save: '💾 حفظ', clear: 'مسح',
       saved: 'تم الحفظ', invalidDate: 'تاريخ غير صالح', statsTitle: 'إحصاءات متحركة',
       s7: 'آخر 7 أيام', s30: 'آخر 30 يومًا', s365: 'آخر 365 يومًا', streak: 'سلسلة التسجيل',
       days: 'يوم', monthTitle: 'ملخص الشهر', totalPos: 'مجموع الإيجابي', totalNeg: 'مجموع السلبي',
@@ -24,14 +25,15 @@
       avgPos: 'متوسط الإيجابي', avgNeg: 'متوسط السلبي', entriesTitle: 'المدخلات',
       noEntries: 'لا توجد مدخلات بعد', dataTitle: 'البيانات', export: 'تصدير JSON',
       import: 'استيراد JSON', importOk: 'تم الاستيراد بنجاح', importErr: 'ملف غير صالح',
-      reset: 'إعادة ضبط التطبيق', confirmReset: 'تأكيد الإعادة', cancel: 'إلغاء',
+      reset: '♻️ إعادة ضبط التطبيق', confirmReset: 'تأكيد الإعادة', cancel: 'إلغاء',
       resetDone: 'تمت إعادة الضبط', chartDesc: 'درجات إيجابية وسلبية عبر الزمن مع متوسط متحرك لسبعة أيام.',
       days7: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
       theme: 'الوضع الداكن', langBtn: 'AR / EN / RU'
     },
     en: {
       dir: 'ltr', title: 'Fox 🦊 Pulse', entryTitle: 'Daily entry', date: 'Date',
-      pos: 'Positive', neg: 'Negative', note: 'Note', save: 'Save', clear: 'Clear',
+      pos: 'Positive', neg: 'Negative', posLabel: '😊 Positive', negLabel: '😔 Negative',
+      note: 'Note', save: '💾 Save', clear: 'Clear',
       saved: 'Saved', invalidDate: 'Invalid date', statsTitle: 'Rolling statistics',
       s7: 'Last 7 days', s30: 'Last 30 days', s365: 'Last 365 days', streak: 'Recording streak',
       days: 'days', monthTitle: 'Monthly summary', totalPos: 'Total positive', totalNeg: 'Total negative',
@@ -40,14 +42,15 @@
       avgPos: 'Avg positive', avgNeg: 'Avg negative', entriesTitle: 'Entries',
       noEntries: 'No entries yet', dataTitle: 'Data', export: 'Export JSON',
       import: 'Import JSON', importOk: 'Imported successfully', importErr: 'Invalid file',
-      reset: 'Reset App', confirmReset: 'Confirm reset', cancel: 'Cancel',
+      reset: '♻️ Reset App', confirmReset: 'Confirm reset', cancel: 'Cancel',
       resetDone: 'App reset', chartDesc: 'Positive and negative scores over time, with a 7-day moving average.',
       days7: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       theme: 'Dark mode', langBtn: 'AR / EN / RU'
     },
     ru: {
       dir: 'ltr', title: 'Fox 🦊 Pulse', entryTitle: 'Ежедневная запись', date: 'Дата',
-      pos: 'Позитив', neg: 'Негатив', note: 'Заметка', save: 'Сохранить', clear: 'Очистить',
+      pos: 'Позитив', neg: 'Негатив', posLabel: '😊 Позитив', negLabel: '😔 Негатив',
+      note: 'Заметка', save: '💾 Сохранить', clear: 'Очистить',
       saved: 'Сохранено', invalidDate: 'Неверная дата', statsTitle: 'Скользящая статистика',
       s7: 'Последние 7 дней', s30: 'Последние 30 дней', s365: 'Последние 365 дней', streak: 'Серия записей',
       days: 'дн.', monthTitle: 'Сводка за месяц', totalPos: 'Сумма позитива', totalNeg: 'Сумма негатива',
@@ -56,7 +59,7 @@
       avgPos: 'Средний позитив', avgNeg: 'Средний негатив', entriesTitle: 'Записи',
       noEntries: 'Записей пока нет', dataTitle: 'Данные', export: 'Экспорт JSON',
       import: 'Импорт JSON', importOk: 'Импорт выполнен', importErr: 'Неверный файл',
-      reset: 'Сбросить приложение', confirmReset: 'Подтвердить сброс', cancel: 'Отмена',
+      reset: '♻️ Сбросить приложение', confirmReset: 'Подтвердить сброс', cancel: 'Отмена',
       resetDone: 'Приложение сброшено', chartDesc: 'Позитивные и негативные оценки во времени со скользящим средним за 7 дней.',
       days7: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
       theme: 'Тёмная тема', langBtn: 'AR / EN / RU'
@@ -155,8 +158,8 @@
     set('appTitle', 'title');
     set('entryTitle', 'entryTitle');
     set('dateLabel', 'date');
-    set('posLabel', 'pos');
-    set('negLabel', 'neg');
+    set('posLabel', 'posLabel');
+    set('negLabel', 'negLabel');
     set('noteLabel', 'note');
     set('saveBtn', 'save');
     set('clearEntryBtn', 'clear');
@@ -186,7 +189,6 @@
     set('resetConfirmBtn', 'confirmReset');
     set('resetCancelBtn', 'cancel');
     set('chartDesc', 'chartDesc');
-    $('chartDesc').textContent = t('chartDesc');
     $('langBtn').textContent = t('langBtn');
     $('themeBtn').setAttribute('aria-label', t('theme'));
 
@@ -195,7 +197,6 @@
     $('negativeSlider').setAttribute('aria-label', `${t('neg')} 0-10`);
     $('noteInput').setAttribute('aria-label', t('note'));
 
-    loadEntryIntoForm($('entryDate').value || todayKey());
     renderAll();
   }
 
@@ -425,6 +426,7 @@
 
     $('entryDate').max = todayKey();
     $('entryDate').value = todayKey();
+    loadEntryIntoForm(todayKey());
 
     $('positiveSlider').addEventListener('input', setScoreOutputs);
     $('negativeSlider').addEventListener('input', setScoreOutputs);
@@ -438,7 +440,6 @@
     applyLang();
   }
     // ---------- Chart ----------
-  const CHART_DAYS = 30;
   const W = 600;
   const H = 260;
   const PAD = { l: 36, r: 16, t: 16, b: 36 };
@@ -448,6 +449,7 @@
 
   let chartHits = [];
   let activeIdx = 0;
+  let chartN = 7;
 
   function svgEl(name, attrs) {
     const el = document.createElementNS(SVG_NS, name);
@@ -460,6 +462,18 @@
     const out = [];
     for (let i = n - 1; i >= 0; i--) out.push(addDays(today, -i));
     return out;
+  }
+
+  // Range adapts to the recorded data: from the first entry to today, between 7 and 90 days.
+  function chartKeys() {
+    const today = todayKey();
+    const first = Object.keys(data.entries).sort()[0];
+    let n = 7;
+    if (first) {
+      const span = Math.round((parseKey(today) - parseKey(first)) / 86400000) + 1;
+      n = Math.min(Math.max(span, 7), 90);
+    }
+    return dayKeys(n);
   }
 
   function xFor(i, n) {
@@ -499,8 +513,9 @@
     const labels = $('labelLayer');
     [grid, lines, pts, labels].forEach((g) => { g.textContent = ''; });
 
-    const keys = dayKeys(CHART_DAYS);
-    const n = keys.length;
+    const keys = chartKeys();
+    chartN = keys.length;
+    const n = chartN;
 
     // Grid lines at 0, 5, 10
     [0, 5, 10].forEach((v) => {
@@ -589,7 +604,7 @@
     const tip = $('tooltip');
     tip.textContent = `${fmtDM(h.key)} · ${t('pos')} ${h.pos} · ${t('neg')} ${h.neg}`;
 
-    const align = alignFor(h.i / (CHART_DAYS - 1));
+    const align = alignFor(h.i / (chartN - 1));
     const tx = align === 'start' ? '0' : align === 'end' ? '-100%' : '-50%';
     // At the top of the scale (value 10), the bubble moves below the point to avoid clipping.
     const below = topValue === 10;
